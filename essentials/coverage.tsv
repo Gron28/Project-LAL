@@ -1,0 +1,21 @@
+Question	Priority	Local source	Acceptance criterion	Status
+Which emergency numbers apply to my exact location?	Essential	None	Verified local contact list with region and date	Gap; owner location required
+What civil protection guidance applies to severe weather?	Essential	None	Relevant official regional reference with revision and date	Gap; owner region required
+How do household members assemble and communicate in an outage?	Essential	None	Owner-approved household plan and contact card	Gap; household details required
+What equipment belongs in the household emergency kit?	Essential	None	Official regional checklist and owner-specific inventory	Gap; owner region required
+Where are relevant evacuation routes and meeting points?	Essential	None	Actual local offline map and safe meeting plan	Gap; locality required; static map cannot establish live safety
+Where are recognized first-aid instructions?	Essential	None	Locally appropriate recognized-provider reference	Gap; owner region required
+How do I safely shut down my actual devices?	Essential	None	Exact model and revision documentation	Gap; device inventory required
+Where is the matching manual for my equipment?	High	None	Original manual with exact edition/model	Gap; device inventory required
+How can I plan power use during an outage?	High	None	Measured energy per task and actual storage/generation figures	Gap; measurements required
+How do I administer my own router?	High	None	Exact model official setup and recovery guide	Gap; owned hardware required
+How do I interpret a local adapter status report?	High	None	Exact hardware guide, units and known limitations	Gap; owned hardware and redacted sample required
+How do I read or write tabular CSV files offline?	Practical	Python 3.12.3 csv	Correct dialect, delimiter, and newline documentation	Source available
+How do I decode and encode JSON?	Practical	Python 3.12.3 json	Original API docs for the installed version	Source available
+How do I handle portable paths?	Practical	Python 3.12.3 pathlib	Original API docs for the installed version	Source available
+How do I parse script options?	Practical	Python 3.12.3 argparse	Original API docs for the installed version	Source available
+How do I create a Python virtual environment offline?	Practical	Python 3.12.3 venv tutorial	Original instructions with dependency limitations	Source available
+How do I interpret Python exceptions?	Practical	Python 3.12.3 errors tutorial	Original explanation and syntax examples	Source available
+Can bzip2 recover some data from a damaged file?	Practical	bzip2 manual 1.0.8, physical page 9	Original discussion of damaged blocks and limitations	Search and citation opened offline
+¿Cómo busco descripciones de páginas del manual?	Practical	apropos(1), Spanish	Passage explains how apropos searches	Search and citation opened offline
+How does a rain gauge measure rainfall?	General	Wikipedia English 2024-01, Rain gauge	Article defining measurement and unit; dated reference	Search and citation opened offline

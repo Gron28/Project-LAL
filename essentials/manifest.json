@@ -16,5 +16,59 @@
     "publisher": "man-db",
     "language": "es",
     "provenance": "/usr/share/man/es/man1/apropos.1.gz (rendered with man and col)"
+  },
+  {
+    "id": "python-csv",
+    "file": "python-csv.txt",
+    "title": "Python csv — CSV file reading and writing",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — library/csv.txt"
+  },
+  {
+    "id": "python-json",
+    "file": "python-json.txt",
+    "title": "Python json — JSON encoder and decoder",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — library/json.txt"
+  },
+  {
+    "id": "python-pathlib",
+    "file": "python-pathlib.txt",
+    "title": "Python pathlib — object-oriented filesystem paths",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — library/pathlib.txt"
+  },
+  {
+    "id": "python-argparse",
+    "file": "python-argparse.txt",
+    "title": "Python argparse — command-line options",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — library/argparse.txt"
+  },
+  {
+    "id": "python-venv",
+    "file": "python-venv.txt",
+    "title": "Python virtual environments and packages",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — tutorial/venv.txt"
+  },
+  {
+    "id": "python-errors",
+    "file": "python-errors.txt",
+    "title": "Python errors and exceptions",
+    "edition": "Python 3.12.3",
+    "publisher": "Python Software Foundation",
+    "language": "en",
+    "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — tutorial/errors.txt"
   }
 ]

@@ -59,6 +59,35 @@ function excerpt(text: string, query: string): string {
   return (paragraphs[0] ?? text.trim()).slice(0, 650);
 }
 
+function pagePassage(body: string, query: string): { passage: string; heading?: string } {
+  const terms = words(query);
+  const lines = body.split('\n').map(line => line.trim());
+  let best = 0;
+  let highScore = -1;
+  for (const [index, line] of lines.entries()) {
+    if (line.length < 30 || /(?:\.\s*){4}/.test(line)) continue;
+    const score = terms.filter(term => line.toLowerCase().includes(term)).length;
+    if (score > highScore) {
+      best = index;
+      highScore = score;
+    }
+  }
+  let heading: string | undefined;
+  for (let i = 0; i <= best; i++) {
+    const numbered = lines[i].match(/^\d+(?:\.\d+)*\.\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]+)$/);
+    if (numbered) {
+      heading = numbered[1];
+      if (/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]+$/.test(lines[i + 1] ?? '')) heading += ' ' + lines[i + 1];
+    } else if (lines[i] && /^(?:-{3,}|\*{3,}|={3,})$/.test(lines[i + 1] ?? '')) {
+      heading = lines[i];
+    } else if (/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]{3,}$/.test(lines[i]) && !heading?.endsWith(lines[i])) {
+      heading = lines[i];
+    }
+  }
+  const passage = lines.slice(best, best + 4).join('\n').trim().slice(0, 650);
+  return { passage: passage || body.trim().slice(0, 650), heading };
+}
+
 function wikiHit(index: number, query: string): Hit | undefined {
   const detail = tool('zimdump', ['list', '--details', '--idx=' + index, archive]);
   const title = detail.match(/\* title:\s*(.+)/)?.[1];
@@ -147,11 +176,9 @@ function manualSearch(query: string): { hits: Hit[]; warnings: string[] } {
       const path = original(doc);
       const page = Number(row.page);
       const body = String(row.body);
-      const heading = body.match(/^\s*\d+(?:\.\d+)*\.\s+([^\n.][^\n]+)$/m)?.[1]?.trim()
-        ?? body.match(/^([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]{3,})$/m)?.[1]?.trim();
-      return { title: doc.title, edition: doc.edition, source: path, publisher: doc.publisher, page, heading,
+      return { title: doc.title, edition: doc.edition, source: path, publisher: doc.publisher, page,
         readerUrl: pathToFileURL(path).href + (path.endsWith('.pdf') ? '#page=' + page : ''),
-        locator: `doc:${doc.id}:${page}:${digest(path)}`, passage: excerpt(body, query) };
+        locator: `doc:${doc.id}:${page}:${digest(path)}`, ...pagePassage(body, query) };
     }), warnings };
   } finally {
     db.close();

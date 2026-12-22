@@ -49,3 +49,12 @@ Working directory: /home/gron/Desktop/LAL-v2
 This is a desktop pilot. Physical cold reboot, tested second-device copy,
 printed essentials index and the owner-specific essential collection remain
 to be verified before claiming outage readiness.
+
+The provisional priority-question inventory is essentials/coverage.tsv.
+The Python 3.12.3 full text documentation is under reference/; see its
+README.txt. Its selected references are searchable under essentials/.
+
+A transport-ready copy is reference/essentials-offline.zip (local checksum in
+reference/essentials-offline.sha256). It was extracted and read on this desktop
+without LAL. Copy it to an independently powered device and verify the original
+files there before counting the second-device test as passed.

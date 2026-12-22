@@ -9,3 +9,14 @@ apropos-es.txt      Manual de apropos(1), man-db 2.12.0
 These two practical computing references demonstrate the independent reader.
 The emergency references prioritized in the recovery plan still need collection
 and review for the owner's location and actual equipment.
+
+Python 3.12.3 documentation — Python Software Foundation
+  python-csv.txt          CSV input/output and dialects
+  python-json.txt         JSON encoding and decoding
+  python-pathlib.txt      pathlib and portable path operations
+  python-argparse.txt     command-line argument parsing
+  python-venv.txt         virtual environments
+  python-errors.txt       errors and exceptions
+Original text documentation archive and full table of contents:
+  ../reference/python-3.12.3-docs-text.tar.bz2
+  ../reference/python-3.12.3-docs-text/contents.txt
