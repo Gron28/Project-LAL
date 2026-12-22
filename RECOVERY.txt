@@ -47,7 +47,7 @@ Working directory: /home/gron/Desktop/LAL-v2
    v1 launcher and archive. Nothing has been migrated or replaced.
 
 This is a desktop pilot. Physical cold reboot, tested second-device copy,
-printed essentials index and the owner-specific essential collection remain
+printed essentials index and the equipment/locality-specific collection remain
 to be verified before claiming outage readiness.
 
 The provisional priority-question inventory is essentials/coverage.tsv.
@@ -56,5 +56,14 @@ README.txt. Its selected references are searchable under essentials/.
 
 A transport-ready copy is reference/essentials-offline.zip (local checksum in
 reference/essentials-offline.sha256). It was extracted and read on this desktop
-without LAL. Copy it to an independently powered device and verify the original
+without LAL. The Argentina general essentials are included. Copy it to an independently powered device and verify the original
 files there before counting the second-device test as passed.
+
+Archive integrity verification remains incomplete because both long-running
+tool sessions ended before zimcheck reported a result. To run it from a
+normal local terminal (this reads the full 110 GB archive):
+    LD_LIBRARY_PATH="$PWD/runtime/root/usr/lib/x86_64-linux-gnu" \
+      ./runtime/root/usr/bin/zimcheck -C \
+      /mnt/data/Kiwix-Archives/wikipedia_en_all_maxi_2024-01.zim
+Record the final exit status and output. The existing offline lookup tests
+passed independently of this check.

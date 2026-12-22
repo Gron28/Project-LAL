@@ -21,11 +21,13 @@ Portable pilot copy
   Open the extracted essentials/INDEX.txt and bzip2-manual.pdf directly.
   Independent phone or low-power device testing is still required.
 
-Potential official Argentina sources, should the owner confirm that region:
-  https://www.argentina.gob.ar/sinagir/recomendaciones-para-protegerte
-  https://www.argentina.gob.ar/sinagir/plan-familiar-de-emergencias
-  https://www.argentina.gob.ar/sinagir/kit-de-emergencias
-  https://www.argentina.gob.ar/salud/primerosauxilios
-  https://www.argentina.gob.ar/salud/dinesa/biblioteca-virtual
-These source links were checked 2026-12-22. Confirm regional applicability
-and revision before adding essential guidance to the local collection.
+Argentina official references (retrieved 2026-12-22)
+
+See essentials/manifest.json for URLs, publisher, and known PDF metadata.
+The original PDFs are kept in essentials/ and the two original web page
+responses are saved as plain text in reference/argentina/. Searchable text
+copies contain the main page text extracted without active content.
+Verify source integrity with sha256sum -c reference/argentina.sha256.
+The older DINESA manual is dated by PDF metadata; revision is unspecified.
+Confirm current guidance, local emergency contact availability and equipment
+manuals according to the user's locality and needs.

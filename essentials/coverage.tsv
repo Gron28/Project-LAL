@@ -1,10 +1,10 @@
 Question	Priority	Local source	Acceptance criterion	Status
-Which emergency numbers apply to my exact location?	Essential	None	Verified local contact list with region and date	Gap; owner location required
-What civil protection guidance applies to severe weather?	Essential	None	Relevant official regional reference with revision and date	Gap; owner region required
-How do household members assemble and communicate in an outage?	Essential	None	Owner-approved household plan and contact card	Gap; household details required
-What equipment belongs in the household emergency kit?	Essential	None	Official regional checklist and owner-specific inventory	Gap; owner region required
+Which emergency numbers apply to my exact location?	Essential	argentina-contactos.txt	Verified local contact list with region and date	National source available; exact local applicability pending
+What civil protection guidance applies to severe weather?	Essential	argentina-alertas.pdf	Relevant official regional reference with revision and date	General recommendations available; live alerts and regional review pending
+How do household members assemble and communicate in an outage?	Essential	argentina-plan-familiar.pdf	Owner-approved household plan and contact card	General plan available; household details required
+What equipment belongs in the household emergency kit?	Essential	argentina-plan-familiar.pdf	Official regional checklist and owner-specific inventory	General checklist available; owner inventory pending
 Where are relevant evacuation routes and meeting points?	Essential	None	Actual local offline map and safe meeting plan	Gap; locality required; static map cannot establish live safety
-Where are recognized first-aid instructions?	Essential	None	Locally appropriate recognized-provider reference	Gap; owner region required
+Where are recognized first-aid instructions?	Essential	argentina-primeros-auxilios.pdf; argentina-primeros-auxilios-web.txt	Locally appropriate recognized-provider reference	Official sources available; local revision and training needs pending
 How do I safely shut down my actual devices?	Essential	None	Exact model and revision documentation	Gap; device inventory required
 Where is the matching manual for my equipment?	High	None	Original manual with exact edition/model	Gap; device inventory required
 How can I plan power use during an outage?	High	None	Measured energy per task and actual storage/generation figures	Gap; measurements required

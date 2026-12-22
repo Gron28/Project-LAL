@@ -70,5 +70,50 @@
     "publisher": "Python Software Foundation",
     "language": "en",
     "provenance": "https://docs.python.org/3.12/archives/python-3.12.3-docs-text.tar.bz2 — tutorial/errors.txt"
+  },
+  {
+    "id": "argentina-plan-familiar",
+    "file": "argentina-plan-familiar.pdf",
+    "title": "Plan familiar de emergencias",
+    "edition": "PDF metadata 2018-11-20",
+    "publisher": "Argentina.gob.ar",
+    "language": "es",
+    "provenance": "https://www.argentina.gob.ar/sites/default/files/plan-familiar-emergencias.pdf (retrieved 2026-12-22)"
+  },
+  {
+    "id": "argentina-alertas",
+    "file": "argentina-alertas.pdf",
+    "title": "Sistema de Alerta Temprana — recomendaciones para alertas y advertencias",
+    "edition": "PDF metadata 2025-08-25",
+    "publisher": "Servicio Meteorológico Nacional",
+    "language": "es",
+    "provenance": "https://www.argentina.gob.ar/sites/default/files/afe_recomendaciones.pdf (retrieved 2026-12-22)"
+  },
+  {
+    "id": "argentina-primeros-auxilios",
+    "file": "argentina-primeros-auxilios.pdf",
+    "title": "Manual de primeros auxilios y prevención de lesiones",
+    "edition": "PDF modified 2018-05-16; edition unspecified",
+    "publisher": "Ministerio de Salud / DINESA",
+    "language": "es",
+    "provenance": "https://www.argentina.gob.ar/sites/default/files/bancos/2018-10/0000000884cnt-manual_1ros_auxilios.pdf (retrieved 2026-12-22)"
+  },
+  {
+    "id": "argentina-contactos",
+    "file": "argentina-contactos.txt",
+    "title": "Emergencias — contactos nacionales",
+    "edition": "Snapshot 2026-12-22",
+    "publisher": "Argentina.gob.ar",
+    "language": "es",
+    "provenance": "https://www.argentina.gob.ar/tema/emergencias (retrieved 2026-12-22)"
+  },
+  {
+    "id": "argentina-primeros-auxilios-web",
+    "file": "argentina-primeros-auxilios-web.txt",
+    "title": "Primeros Auxilios — portal oficial",
+    "edition": "Snapshot 2026-12-22",
+    "publisher": "Ministerio de Salud",
+    "language": "es",
+    "provenance": "https://www.argentina.gob.ar/salud/primerosauxilios (retrieved 2026-12-22)"
   }
 ]

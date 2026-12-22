@@ -1,4 +1,15 @@
-LAL v2 — local references (pilot)
+LAL v2 — referencias locales / local references
+
+Argentina — fuentes oficiales, descargadas 2026-12-22
+  argentina-contactos.txt              Contactos de emergencia nacionales
+  argentina-plan-familiar.pdf          Plan familiar y equipo de emergencia
+  argentina-alertas.pdf                Recomendaciones del sistema de alertas
+  argentina-primeros-auxilios-web.txt  Portal oficial de primeros auxilios
+  argentina-primeros-auxilios.pdf      Manual DINESA (PDF de 2018)
+Verificar contactos y vigencia según localidad. Las alertas en vivo y las
+rutas locales necesitan información adicional. El manual PDF es histórico.
+
+Computing references
 
 bzip2-manual.pdf    bzip2 and libbzip2 1.0.8, 2019-07-13
                     Data compression and limits of damage recovery.
@@ -6,9 +17,7 @@ bzip2-manual.pdf    bzip2 and libbzip2 1.0.8, 2019-07-13
 apropos-es.txt      Manual de apropos(1), man-db 2.12.0
                     Buscar los nombres y las descripciones de páginas de manual.
 
-These two practical computing references demonstrate the independent reader.
-The emergency references prioritized in the recovery plan still need collection
-and review for the owner's location and actual equipment.
+
 
 Python 3.12.3 documentation — Python Software Foundation
   python-csv.txt          CSV input/output and dialects
