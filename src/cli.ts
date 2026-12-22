@@ -13,7 +13,7 @@ try {
     const result = open(args[0]);
     console.log(result.source + (result.page ? '#page=' + result.page : '') + '\n\n' + result.text);
   } else {
-    console.log('LAL v2 | Offline reference library\n\n  lal2 research --sources [--title|--manuals] QUERY\n  lal2 open LOCATOR');
+    console.log('LAL v2 | Offline reference library\n\n  lal2 research --sources [--title|--manuals] QUERY\n  lal2 open LOCATOR\n  lal2 desktop');
     if (command && command !== '--help') process.exitCode = 2;
   }
 } catch (error) {

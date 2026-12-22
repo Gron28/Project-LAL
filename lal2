@@ -1,4 +1,8 @@
 #!/bin/sh
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ "${1:-}" = desktop ]; then
+  shift
+  exec /usr/bin/python3 "$root/src/desktop.py" "$@"
+fi
 exec node --disable-warning=ExperimentalWarning "$root/src/cli.ts" "$@"

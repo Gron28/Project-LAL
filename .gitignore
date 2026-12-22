@@ -5,3 +5,4 @@
 /reference/python-3.12.3-docs-text/
 /reference/python-3.12.3-docs-text.tar.bz2
 /reference/essentials-offline.zip
+__pycache__/
