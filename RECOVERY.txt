@@ -1,0 +1,51 @@
+LAL v2 P0a — Offline recovery (Linux)
+
+Working directory: /home/gron/Desktop/LAL-v2
+
+1. Open essentials/INDEX.txt in any text editor, then open the listed PDF or
+   text reference directly. These files are on the system volume.
+
+2. From the working directory:
+      ./lal2 research --sources --title "Rain gauge"
+      ./lal2 research --sources "instrument measures precipitation rainfall"
+      ./lal2 research --sources --manuals "recover damaged files"
+   Copy a locator from the results:
+      ./lal2 open 'zim:ada09bae-8e7e-547b-35ba-f75e9ca2af8c:13113253'
+   For a PDF, the result identifies the physical PDF page and original path.
+   Example visual reader: evince --page-index=9 essentials/bzip2-manual.pdf
+
+3. Independent full Wikipedia reader:
+      ./read-wikipedia
+   In a browser visit http://127.0.0.1:8089/ and browse the local archive.
+   Ctrl-C in the reader terminal stops it. Use without internet connectivity.
+   If port 8089 is occupied, set LAL2_READER_PORT to an unused local port.
+
+4. Existing archive:
+      /mnt/data/Kiwix-Archives/wikipedia_en_all_maxi_2024-01.zim
+   UUID: ada09bae-8e7e-547b-35ba-f75e9ca2af8c
+   If mounted at another location, set LAL2_ARCHIVE to its absolute path.
+   If unavailable, the essentials are still searchable with --manuals.
+   Keep the original archive in place.
+
+5. If the reader binaries are missing, retain the local .deb files under
+   runtime/debs and execute ./restore-reader. This checks the pinned hashes
+   and extracts the reader into runtime/root with no system installation.
+   Package versions and APT metadata hashes are saved in runtime/packages.tsv;
+   licenses are provided in runtime/root/usr/share/doc after extraction.
+   The reader uses the existing Pop!_OS 24.04 system libraries. A fresh
+   compatible host still needs Node 24, Python 3, and pdftotext for the CLI.
+   The Kiwix independent browser reader only requires its native runtime.
+
+6. To rerun the offline checks on this host:
+      npm test
+      npm run typecheck
+      ./test/offline-smoke.sh
+   The smoke script needs bwrap and strace in the existing system.
+   It denies external networking per process and saves evidence locally.
+
+7. Rollback: stop the independent reader if running. Keep using the original
+   v1 launcher and archive. Nothing has been migrated or replaced.
+
+This is a desktop pilot. Physical cold reboot, tested second-device copy,
+printed essentials index and the owner-specific essential collection remain
+to be verified before claiming outage readiness.

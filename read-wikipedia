@@ -1,0 +1,8 @@
+#!/bin/sh
+# Independent reader; Ctrl-C stops this instance.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+archive=${LAL2_ARCHIVE:-/mnt/data/Kiwix-Archives/wikipedia_en_all_maxi_2024-01.zim}
+test -f "$archive" || { echo "Archive unavailable: $archive" >&2; exit 1; }
+export LD_LIBRARY_PATH="$root/runtime/root/usr/lib/x86_64-linux-gnu"
+exec "$root/runtime/root/usr/bin/kiwix-serve" --address=127.0.0.1 --port="${LAL2_READER_PORT:-8089}" --blockexternal "$archive"

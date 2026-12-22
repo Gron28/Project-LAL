@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+sha256sum -c runtime/packages.sha256
+mkdir -p runtime/root
+for package in runtime/debs/*.deb; do
+  dpkg-deb -x "$package" runtime/root
+done

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "bzip2-manual",
+    "file": "bzip2-manual.pdf",
+    "title": "bzip2 and libbzip2",
+    "edition": "1.0.8 (2019-07-13)",
+    "publisher": "Julian Seward",
+    "language": "en",
+    "provenance": "/usr/share/doc/bzip2/manual.pdf.gz"
+  },
+  {
+    "id": "apropos-es",
+    "file": "apropos-es.txt",
+    "title": "apropos(1) — manual en español",
+    "edition": "man-db 2.12.0 (Ubuntu 24.04)",
+    "publisher": "man-db",
+    "language": "es",
+    "provenance": "/usr/share/man/es/man1/apropos.1.gz (rendered with man and col)"
+  }
+]

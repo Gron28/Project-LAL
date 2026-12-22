@@ -1,0 +1,11 @@
+LAL v2 — local references (pilot)
+
+bzip2-manual.pdf    bzip2 and libbzip2 1.0.8, 2019-07-13
+                    Data compression and limits of damage recovery.
+                    PDF page 9 describes bzip2recover.
+apropos-es.txt      Manual de apropos(1), man-db 2.12.0
+                    Buscar los nombres y las descripciones de páginas de manual.
+
+These two practical computing references demonstrate the independent reader.
+The emergency references prioritized in the recovery plan still need collection
+and review for the owner's location and actual equipment.
