@@ -1,0 +1,18 @@
+#!/bin/sh
+# Install hold-to-talk speech recognition (about 430 MB) into runtime/voice, from pinned files. Needs internet once.
+# English model and program: MIT. Spanish model: Moonshine Community License (free below 1 M USD yearly revenue).
+set -eu
+cd "$(dirname "$0")"
+[ -x runtime/voice/bin/python ] || python3 -m venv --without-pip runtime/voice
+python3 -m pip --python runtime/voice/bin/python install -q --only-binary :all: --no-deps --require-hashes -r runtime/voice-packages.txt
+runtime/voice/bin/python -I - runtime/voice/models <<'P'
+from pathlib import Path
+import sys
+from moonshine_voice import download
+from moonshine_voice.moonshine_api import ModelArch
+root = Path(sys.argv[1])
+for language in ("en", "es"):
+    download.download_model_from_info(download.find_model_info(language, ModelArch.SMALL_STREAMING), cache_root=root)
+P
+cd runtime/voice/models
+grep small-streaming ../../voice-models.sha256 | sha256sum -c --quiet && echo "Voice is ready."

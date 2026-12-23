@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Packs clients/windows into one file to double-click on Windows: ./clients/make-installer NAME@COMPUTER OUTPUT.cmd"""
+import base64
+import io
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+server, output = sys.argv[1:]
+if not re.fullmatch(r"[\w.-]+@[\w.-]+", server, re.A):
+    raise SystemExit("The computer must look like name@computer")
+packed = io.BytesIO()
+with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as archive:
+    for path in sorted(Path(__file__).with_name("windows").iterdir()):
+        archive.write(path, path.name)
+steps = "; ".join((
+    "$ErrorActionPreference='Stop'",
+    "$to=Join-Path $env:USERPROFILE 'sky'",
+    "$zip=Join-Path $env:TEMP 'lal-sky.zip'",
+    "$all=[IO.File]::ReadAllText($env:SELF)",
+    "[IO.File]::WriteAllBytes($zip,[Convert]::FromBase64String($all.Substring($all.LastIndexOf('#')+1)))",
+    "Expand-Archive -LiteralPath $zip -DestinationPath $to -Force",
+    "Remove-Item -LiteralPath $zip"))
+data = base64.encodebytes(packed.getvalue()).decode().split()
+lines = ["@echo off", "title Sky", "echo Installing Sky...", 'set "SELF=%~f0"',
+         f'powershell -NoProfile -ExecutionPolicy Bypass -Command "{steps}"', "if errorlevel 1 goto failed",
+         f'call "%USERPROFILE%\\sky\\sky.cmd" -Server {server} -Shortcut', "if errorlevel 1 goto failed",
+         "echo Now type the password of the Linux computer. Nothing shows while you type it.",
+         'call "%USERPROFILE%\\sky\\sky.cmd"', "if errorlevel 1 goto failed", "exit /b", ":failed",
+         "echo Something went wrong. Take a picture of this window.", "pause", "exit /b 1", "#", *data]
+Path(output).write_bytes("\r\n".join(lines).encode("ascii") + b"\r\n")

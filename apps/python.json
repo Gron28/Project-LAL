@@ -1,0 +1,21 @@
+{
+  "name": "python",
+  "for": "calculations, data files, CSV and spreadsheets, charts, text, HTML, PDF and office documents (LibreOffice), and any installed command-line program",
+  "language": "Python 3",
+  "run": [
+    "python3",
+    "{script}"
+  ],
+  "wrapper": "python.py",
+  "notes": "Only the Python standard library exists: pandas, numpy, matplotlib, openpyxl and docx are NOT installed, there is no pip and no network. Ready-made functions, already defined, do not redefine or import them: read_table(path) returns a list of dictionaries with numbers already converted, from .csv, .xlsx or .ods; write_table(path, rows) saves a list of dictionaries as .csv, .xlsx or .ods; chart(path, labels, values, title, kind='bar' or 'line', unit='') saves a finished chart as .svg, .png or .pdf; document(path, html) saves HTML text with h1, h2, p, ul, table and img as .odt, .docx, .pdf or .html. A dictionary key is a column name, so text such as the name of a new row is the value of the first column, not a new key. Work in the current directory. Use the exact column names and values shown in the file contents. Print every result the owner asked for.",
+  "example": "rows = read_table('trips.csv')\ntotals = {}\nfor row in rows:\n    totals[row['city']] = totals.get(row['city'], 0) + row['km']\nfor city, km in totals.items():\n    print(city, km)\nprint('Total', sum(totals.values()))\nchart('trips.svg', totals.keys(), totals.values(), 'Distance per city', unit=' km')",
+  "hints": {
+    "No module named": "That package is not installed and cannot be. Use only the standard library and the ready-made functions read_table, write_table, chart and document.",
+    "KeyError": "That name is not in the data. Use exactly the column names shown in the file contents.",
+    "No such file or directory: '/": "Use only file names in the current directory."
+  },
+  "programs": [
+    "libreoffice",
+    "soffice"
+  ]
+}

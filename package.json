@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
-  "scripts": { "typecheck": "tsc --noEmit", "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts", "test:sky": "python3 test/sky_test.py" },
   "devDependencies": {
     "@types/node": "24.19.5",
     "typescript": "5.9.3"

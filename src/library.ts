@@ -14,9 +14,9 @@ const archiveId = 'ada09bae-8e7e-547b-35ba-f75e9ca2af8c';
 type Document = { id: string; file: string; title: string; edition: string; publisher: string; language: string };
 type Hit = { title: string; edition: string; locator: string; passage: string; source: string; readerUrl: string; publisher?: string; page?: number; heading?: string };
 
-function run(exe: string, args: string[], input?: string): string {
+function run(exe: string, args: string[], input?: string, seconds = 60): string {
   const result = spawnSync(exe, args, {
-    input, encoding: 'utf8', timeout: 60_000, maxBuffer: 32 * 1024 * 1024,
+    input, encoding: 'utf8', timeout: seconds * 1000, maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, LD_LIBRARY_PATH: join(runtime, 'lib/x86_64-linux-gnu') },
   });
   if (result.error || result.status !== 0) {
@@ -25,8 +25,8 @@ function run(exe: string, args: string[], input?: string): string {
   return result.stdout;
 }
 
-function tool(name: string, args: string[]): string {
-  return run(join(runtime, 'bin', name), args);
+function tool(name: string, args: string[], seconds?: number): string {
+  return run(join(runtime, 'bin', name), args, undefined, seconds);
 }
 
 function verifiedArchive(): void {
@@ -117,7 +117,8 @@ function wikiSearch(query: string, titleOnly: boolean): Hit[] {
       if (results.length === 5) break;
     }
   } else {
-    const output = tool('zimsearch', [archive, query]);
+    // Searching the full text can take a minute on a hard disk; a caller with little time says how long is worth it.
+    const output = tool('zimsearch', [archive, query], Number(process.env.LAL2_SEARCH_SECONDS) || undefined);
     for (const match of output.matchAll(/^article (\d+)$/gm)) {
       const index = Number(match[1]);
       if (hitIndices.has(index)) continue;

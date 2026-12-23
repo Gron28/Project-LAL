@@ -1,0 +1,13 @@
+#!/bin/sh
+# Prepare Sky's private display from pinned packages, without a system installation.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p runtime/desktop-debs
+while read -r hash file; do
+  [ -f "$file" ] && continue
+  name=$(basename "$file")
+  (cd runtime/desktop-debs && apt-get download "${name%%_*}")
+done < runtime/desktop-packages.sha256
+sha256sum -c runtime/desktop-packages.sha256
+mkdir -p runtime/desktop
+for package in runtime/desktop-debs/*.deb; do dpkg-deb -x "$package" runtime/desktop; done

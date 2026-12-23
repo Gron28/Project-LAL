@@ -5,4 +5,15 @@ if [ "${1:-}" = desktop ]; then
   shift
   exec /usr/bin/python3 "$root/src/desktop.py" "$@"
 fi
-exec node --disable-warning=ExperimentalWarning "$root/src/cli.ts" "$@"
+if [ "${1:-}" = sky ] || [ "${1:-}" = ask ]; then
+  exec /usr/bin/python3 "$root/src/sky/cli.py" "$@"
+fi
+# Over SSH the login settings that choose a newer Node are not loaded, so look for one that is new enough.
+for node in "$(command -v node || true)" "$HOME"/.nvm/versions/node/v*/bin/node; do
+  [ -x "$node" ] || continue
+  case $("$node" --version) in
+    v2[4-9].*|v[3-9][0-9].*) exec "$node" --disable-warning=ExperimentalWarning "$root/src/cli.ts" "$@" ;;
+  esac
+done
+echo "The library needs Node 24 or newer, and none was found." >&2
+exit 1

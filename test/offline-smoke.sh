@@ -19,9 +19,9 @@ offline ./lal2 open "$other" > evidence/fulltext-open.txt 2> evidence/fulltext-o
 offline ./lal2 open "$wiki" > evidence/wiki-open.txt 2> evidence/wiki-open-network.log
 offline ./lal2 open "$manual" > evidence/manual-open.txt 2> evidence/manual-open-network.log
 node -e 'const x=require("./evidence/fulltext-warm.json");if(!x.wikipedia.some(x=>x.title==="Rain gauge"))process.exit(1)'
-rg -q 'measure the amount of liquid precipitation' evidence/wiki-open.txt
-rg -q 'bzip2recover' evidence/manual-open.txt
-if rg 'connect\(.*AF_INET|sendto\(.*AF_INET' evidence/*-network.log; then
+grep -q 'measure the amount of liquid precipitation' evidence/wiki-open.txt
+grep -q 'bzip2recover' evidence/manual-open.txt
+if grep -E 'connect\(.*AF_INET|sendto\(.*AF_INET' evidence/*-network.log; then
   echo "Unexpected IP network activity" >&2
   exit 1
 fi

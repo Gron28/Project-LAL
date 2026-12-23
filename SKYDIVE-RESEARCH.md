@@ -233,3 +233,102 @@ active-window API was also confirmed. Physical interaction on the owner's
 normal desktop remains untested. The regression test is
 `test/desktop-smoke.py`; run it on a disposable Xvfb display with xcompmgr
 running and `LAL2_TEST_DISPLAY` set to that display.
+
+## Implementation record, 22 December 2026
+
+`./lal2 sky` implements the loop described above. `README.md` explains its use. This section records what was measured on this
+computer (Ryzen 5 3600, RX 6650 XT 8 GB, Ollama 0.32.3) and why the design differs from the proposal.
+
+### Model choice
+
+Each model was asked for the centre of three buttons on one 1280 × 720 test picture (0–1000 coordinates) and to write one or
+more Blender scripts. These are small samples that guided a choice, not benchmarks.
+
+| Model | Largest click error | Warm decision | Script writing | Role |
+|---|---|---|---|---|
+| qwen3-vl:4b-instruct | 14 | 0.7–0.8 s | Runs with guidance; parts often misplaced | Looks and decides |
+| gemma4:e4b | 53 | 1.6 s | Best structure for its speed, 43 tokens/s | Writes scripts |
+| gemma4:12b | not measured | not measured | Careful, but 14 tokens/s and partly outside the GPU | Optional writer |
+| qwen3-vl:4b plus qwen3:8b as writer | – | – | First script invented an import; second timed out | Not used |
+| qwen3.5:9b | 105 | 3.8 s | Longer and weaker than gemma4:e4b | Rejected and removed |
+
+Specialised click models such as Holo 3.1 4B (Apache 2.0) were found but not tested: clicking is not the present bottleneck.
+
+### What made small models reliable
+
+1. **Separate deciding from writing.** One reply that both chose an action and contained code produced fragments.
+2. **Give facts instead of asking for judgement.** The Blender channel measures the result and reports hidden, floating and
+   overlapping parts with their position. The Python channel receives the real beginning of each file.
+3. **Raise the level of the building blocks.** General functions (`box`, `panel`, `rod`, `chart`, `document`) removed most errors.
+   They are not tied to a task, and the full language stays available.
+4. **Let the program judge.** Quotations, numbers, file changes and control states are checked by code. The model's own claim
+   of success never sets the outcome; a refused check gives `unconfirmed`.
+
+5. **Exchange models rarely, and cleanly.** Both do not fit in 8 GB together and an exchange takes about 15 seconds. The writer
+   is used for new designs and repeated failures; the first model writes routine scripts and small corrections. Loading one
+   while the other still held the memory left part of it on the processor: 7–24 tokens/s instead of 45–61. Sky now unloads
+   the other model first and keeps one context size per model, because a changed size also reloads it.
+6. **Do not ask a model what code already knows.** Direct requests are matched by `src/sky/reflex.py`, and several visible
+   buttons can be pressed in one decision, with a check after each.
+7. **Judge blind.** Asked whether a picture shows a boat, the model saw one in a pole on a plank. It now describes the picture
+   without knowing the request, and a second question compares the two. On eight renders this rejected seven that a person
+   also found lacking; it accepted a chair whose back was only two posts. A picture judged "no" can never end as `completed`.
+8. **Check order and storage in code.** In one round of six tasks, all reported `completed` and three were wrong: a form's button
+   was pressed before the form was filled, a similar setting was changed instead of the named one, and a total was put in the
+   wrong place. Code now notices results older than their input and an Apply that stores nothing, and each requirement must name
+   the control, cell or file that proves it. Sheets are read with their cell addresses.
+9. **Give the model the action it reaches for.** It kept typing a whole form into one field. `fill` now sets several fields in one decision
+   and reads each back; two web forms then came out right in 44–46 seconds.
+10. **Show what is hidden.** The writer sees the cells of a spreadsheet, and the driver is reminded what the other tabs of a window hold.
+
+### Differences from the proposal
+
+- Real applications were included from the start, on a private X server with its own session bus, home and no network. This
+  contains mistakes better than a browser fixture and tests real programs.
+- Observation happens before each action and again just before it is carried out, not in a continuous stream. A changed window
+  or control cancels the action. Continuous video, audio and voice are not implemented.
+- GTK 4 programs report wrong screen positions, so their controls are positioned from the window and pressed through the
+  accessibility interface.
+
+### Safety review
+
+A separate review found, and proved with harmless probes, that a script could make the host write through a link into the
+owner's files, that a program on the private desktop could load code into the agent through GTK settings, that the system's
+name service was reachable offline, that a failed script's changes were kept before its repair ran, and that a verdict without
+checks counted as success. All were fixed; `test/sky_test.py` covers links, local services, undone attempts and empty verdicts.
+
+### A mistake worth remembering
+
+The first private display was started with `-displayfd` and `-nolisten local`. Without the abstract socket the server could not
+see that display `:0` was in use, took that number, and replaced the owner's `/tmp/.X11-unix/X0`. Numbers are now chosen from 200
+upwards after checking the lock, the socket file and the abstract socket, and `test/sky_test.py` checks that the owner's socket is
+unchanged.
+
+### Voice and the Windows laptop
+
+Speech uses Moonshine 0.1.6 (small models) on the processor, in a sandbox without network. With 14 spoken commands per language from
+a synthetic voice, English gave 8 to 10 exactly right and Spanish 0 to 2; long Spanish sentences came out nearly right. No human speech
+was tested. After release the text arrives in 0.2 to 0.6 s. Because of these errors, words are shown for confirmation, not carried out.
+
+The laptop client (`clients/windows`) lends its screen to the agent over SSH; `src/sky/laptop.py` takes the place of the local screen.
+Its conversation, file sharing and permission rules were tested here with a pretend desktop. Reading windows, clicking and typing on
+Windows itself have only been compiled against stand-in definitions, and the owner has since run it: connecting and writing in Notepad worked. The panel (`widget.cs`) was clicked through here under Mono; its pointer, pressing through UI Automation and pausing on Windows itself are not yet proven. It never uses the owner's mouse: controls are pressed through UI Automation, otherwise by window messages, which some programs ignore.
+
+### Open limits
+
+- `lal2 ask` answered one of three trial questions well. A Spanish question about burns got an off-topic answer, and the newest Blender version
+  was not found online: article names with “Wikipedia” added are not found, and one weak statement ends the search.
+
+- Three-dimensional layout by a small model is approximate. A chair and a house came out right; a sailing boat failed every time,
+  also with gemma4:12b, which finished no script in 12 minutes.
+- The final check is done by a small model too. It lowers the number of false successes but cannot rule them out.
+- `write_table` changes only the differing cells of an existing spreadsheet's first sheet, through LibreOffice. A test shows that formulas
+  survive in .ods and .xlsx; formatting and further sheets are left alone by design but have no test. Sorting rows replaces moved formulas
+  with their values.
+- Settings spread over several tabs are unreliable: in Qt5 Settings the driver set the number but took "Dialog buttons layout: Windows" for
+  the style, in four runs of four. The final check caught it in the last three.
+- On the real desktop, whether an action is sensitive is judged from the control's name in English and Spanish. An unlabelled
+  control with a serious effect would not be recognised. The private desktop is therefore the default.
+- With `--online`, a program could still reach web servers (ports 80 and 443) on this computer and the local network. Other
+  local services and the owner's screen are blocked by Landlock. Personal files stay hidden.
+- Programs that neither expose controls nor can be scripted depend on vision alone, which is the least reliable path.
