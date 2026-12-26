@@ -1,0 +1,91 @@
+// ---- the sign: the logo as a line of five points on springs, and below it a drop of liquid metal
+const FLOW=.42;                                      // how far a fold flows, as a part of the line's thickness
+const LOGO=[-1,.48,-.56,-.04,0,1.12,.56,-.04,1,.48],LEAF=[95,150,62],LEAFY={you:.4,on:.75};
+/** The five points with their corners cut a little: how much is the softness, 0 to 1. Gives x, y and how far along. */
+function curve(v,s,rounds){let a=[];for(let i=0;i<5;i++)a.push([v[i*2],v[i*2+1],i/4]);for(let n=0;n<rounds;n++){const b=[a[0]],q=n?.25:.03+.16*s;for(let i=0;i<a.length-1;i++){const o=a[i],e=a[i+1];if(i)b.push([mix(o[0],e[0],q),mix(o[1],e[1],q),mix(o[2],e[2],q)]);if(i<a.length-2)b.push([mix(o[0],e[0],1-q),mix(o[1],e[1],1-q),mix(o[2],e[2],1-q)])}b.push(a[a.length-1]);a=b}return a}
+// ---- the colours of the owner: a main one and a touch of a second one. What needs you, is done, stopped or failed keeps its own colour
+const hsv=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return(v-v*s*Math.max(0,Math.min(k,4-k,1)))*255};return[f(5),f(3),f(1)]},whole=c=>c.reduce((a,x)=>a<<8|Math.round(cl(x,0,255)),0),times=(c,k)=>c.map(x=>Math.min(255,x*k)),pale=(c,k)=>to(c,[255,255,255],k),apart=(a,b)=>Math.abs((a-b+540)%360-180);
+const AIR={h:55,s:.88,h2:97,s2:.585},mainOf=p=>hsv(p.h,p.s,.82+.135*p.s),touchOf=p=>hsv(p.h2,p.s2,.545+.075*p.s2);
+const ASK=[TONE.ask,[0xffffff,0xd8e7ff,0x6ea8f7,0x3f80e2,0x1f4fa2,0xcfe2ff]],ASKDEEP=[0x8f420a,0x173c7d];
+const LINE={};for(const k in TONE)LINE[k]=metalLook(k,HAZE);
+/** Makes every table anew. When the owner's colour is close to orange, what needs them turns blue, so that it still stands out. */
+function dye(p){const a=mainOf(p),b=touchOf(p),near=+(p.s>.4&&apart(p.h,30)<20),was=TONE.ask;TONE.you=[0xffffff,whole(pale(a,.62)),whole(a),whole(times(a,.86)),whole(times(a,.63)),whole(pale(a,.58))];TONE.on=[0xffffff,whole(pale(a,.6)),whole(times(a,.97)),whole(to(a,times(b,1.12),.52)),whole(times(b,.84)),whole(pale(b,.55))];DEEP.you=whole(times(a,.5));DEEP.on=whole(times(b,.68));TONE.ask=ASK[near];DEEP.ask=ASKDEEP[near];b.forEach((x,i)=>LEAF[i]=x);for(const k of was===TONE.ask?["you","on"]:["you","on","ask"]){DOT[k]=shine(TONE[k],true);METAL[k]=metalLook(k);LINE[k]=metalLook(k,HAZE)}}
+
+/** Smooths a field of w by h: three running means in each direction, as good as a bell curve. sigma in pixels, any fraction. A straight slope stays as it is, a fold becomes round. */
+function smooth(F,w,h,sigma){const W=Math.sqrt(4*sigma*sigma+1),half=W/2,most=Math.max(w,h),S=smooth.S=smooth.S&&smooth.S.length>most+1?smooth.S:new Float64Array(most+2),V=smooth.V=smooth.V&&smooth.V.length>most?smooth.V:new Float64Array(most+1);
+ const line=(from,step,n)=>{for(let i=0,p=from;i<n;i++,p+=step)V[i]=F[p];for(let round=0;round<3;round++){S[0]=0;for(let i=0;i<n;i++)S[i+1]=S[i]+V[i];const a=V[0],b=V[n-1],sum=x=>{if(x<=0)return x*a;if(x>=n)return S[n]+(x-n)*b;const i=x|0;return S[i]+(x-i)*(S[i+1]-S[i])};for(let i=0;i<n;i++)V[i]=(sum(i+.5+half)-sum(i+.5-half))/W}for(let i=0,p=from;i<n;i++,p+=step)F[p]=V[i]};
+ for(let j=0;j<h;j++)line(j*w,1,w);for(let i=0;i<w;i++)line(i,w,h)}
+/** A line with a thickness of its own at every point, lit like metal, all of it one surface. halo: a white edge in pixels. */
+function wire(d,w,h,P,rs,ox,oy,u,look,leaf,soft,shade,low,halo=0,base=0,gloss=null,much=0,flow=FLOW){const n=P.length-1,bev=2.1-soft,far=(halo+3*low+1.5)/u,F=wire.F=wire.F&&wire.F.length>=w*h?wire.F:new Float32Array(w*h),T=wire.T=wire.T&&wire.T.length>=w*h?wire.T:new Float32Array(w*h);
+ const L=new Float64Array(n*8);for(let s=0;s<n;s++){const a=P[s],b=P[s+1],x=b[0]-a[0],y=b[1]-a[1];const e=(rs[s+1]-rs[s])/Math.sqrt(x*x+y*y+1e-9),lean=e/Math.sqrt(Math.max(.05,1-e*e));L.set([a[0],a[1],x,y,1/(x*x+y*y+1e-9),rs[s],rs[s+1]-rs[s],lean/Math.sqrt(x*x+y*y+1e-9)],s*8)}
+ for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k++){const X=(i+.5-ox)/u,Y=(oy-j-.5)/u;let best=9,r0=.1;for(let s=0;s<n*8;s+=8){const ax=X-L[s],ay=Y-L[s+1];let t=(ax*L[s+2]+ay*L[s+3])*L[s+4];if(L[s+7])t+=Math.abs(ax*L[s+3]-ay*L[s+2])*Math.sqrt(L[s+4])*L[s+7];t=t<0?0:t>1?1:t;const x=ax-L[s+2]*t,y=ay-L[s+3]*t,r=L[s+5]+L[s+6]*t,q=Math.sqrt(x*x+y*y)-r;if(q<best){best=q;r0=r}}F[k]=best;T[k]=r0}
+ let thick=0,thin=9;for(const r of rs){if(r>thick)thick=r;if(r<thin)thin=r}smooth(F,w,h,flow*thick*u);if(thin<.5*thick)smooth(T,w,h,.4*thick*u);
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const p=j*w+i,D=F[p];if(D>far)continue;const gx=(F[p+1]-F[p-1])*u/2,gy=(F[p+w]-F[p-w])*u/2,gl=Math.max(1,Math.sqrt(gx*gx+gy*gy)),rim=Math.pow(1-cl(-D/T[p]),bev),cover=cl(.5-D*u),ring=halo?cl(.5-(D*u-halo)):0,up=F[Math.max(0,j-Math.round(low))*w+i];
+  let A=shade*(1-ease(cl(up*u/(2.6*low)))),r=60,g=58,b=26;const q=((M/2+gy/gl*rim*(M/2-1)|0)*M+(M/2+gx/gl*rim*(M/2-1)|0))*3;
+  if(ring>0){const all=ring*.95+A*(1-ring*.95),m=ring*.95/all;r=mix(r,255,m);g=mix(g,255,m);b=mix(b,252,m);A=all}
+  if(cover>0){const o=leaf*ease((.7-(oy-j)/u-base)*1.1),s=.55+.45*look[q+1]/220,all=cover+A*(1-cover),m=cover/all;let x=mix(look[q],LEAF[0]*s,o),y=mix(look[q+1],LEAF[1]*s,o),z=mix(look[q+2],LEAF[2]*s,o);if(much>0){const e=rim*.985,n=((N/2+gy/gl*e*(N/2-2)|0)*N+(N/2+gx/gl*e*(N/2-2)|0))*3;x=mix(x,gloss[n],much);y=mix(y,gloss[n+1],much);z=mix(z,gloss[n+2],much)}r=mix(r,x,m);g=mix(g,y,m);b=mix(b,z,m);A=all}
+  if(A<.004)continue;const k=p*4;d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=A*255}}
+
+/** Colour that goes from one tone to the next. */
+class Tint{constructor(k){this.set(k,true)}
+ set(k,now){if(k===this.k&&!now)return;this.was=now?null:[this.lut.slice(),this.dot.slice(),this.pal,this.leaf,this.two,this.line.slice()];this.k=k;this.t=now?1:0;if(now){this.lut=METAL[k].slice();this.line=LINE[k].slice();this.dot=DOT[k].slice();this.pal=TONE[k].map(hex);this.leaf=LEAFY[k]??0;this.two=k==="on"?1:0}}
+ step(quick){if(this.t>=1)return 0;this.t=Math.min(1,this.t+(quick?.28:.17));const[a,o,c,l,w,n]=this.was,e=ease(this.t),A=METAL[this.k],O=DOT[this.k],B=LINE[this.k];for(let i=0;i<A.length;i++){this.lut[i]=a[i]+(A[i]-a[i])*e;this.line[i]=n[i]+(B[i]-n[i])*e;this.dot[i]=o[i]+(O[i]-o[i])*e}this.pal=TONE[this.k].map((h,i)=>to(c[i],hex(h),e));this.leaf=mix(l,LEAFY[this.k]??0,e);this.two=mix(w,this.k==="on"?1:0,e);return 1}}
+
+const BITS=4,PARTS=22,STEP=1/60;
+class Sign{constructor(){this.p=new Float64Array(PARTS*2);this.t=new Float64Array(PARTS);this.tint=new Tint("you");this.nod=new Float64Array(2);this.shake=new Float64Array(2);this.in=new Float64Array(2);this.body=new Shape;this.swing=new Float64Array(18);this.env=new Float64Array([0,0,.5,.5]);this.bits=new Float64Array(BITS*8);this.turn=0;this.rest=0;this.dry=0;this.flow=0;this.quiet=0;this.was=0;this.held=0;this.mode="";this.pxs={};this.clock=0}
+ /** Where every part wants to be. 0-9 the line; 10, 11 the drop, 12 its radius; 13-15 the end of its tail; 16 how thick the line; 17 the light in the edge; 18 how far the edge is closed; 19 how strong it is; 20 whether it is there at all; 21 how much it speaks. */
+ pose(p,S){const m=S.mode,t=S.since,ball=(x,y,r,tx=0,ty=0,tr=0)=>p.set([x,y,r,tx,ty,tr],10);p.set(LOGO);ball(.02,-.07,.145,-.05,-.37,.012);p.set([.125+.035*S.soft,0,1,0,1,0],16);
+  if(m==="thinking"){const c=.62*Math.sin(TAU*t/TURN);p[2]=c-.34;p[4]=c;p[6]=c+.34;p[1]=p[3]=p[7]=p[9]=.26;p[5]=.26+.7*S.calm;ball(c,.3,0);p[17]=1}
+  if(m==="speaking"){for(let i=0;i<10;i++)p[i]=i%2?.37+(p[i]-.37)*.12:p[i]*.2;ball(0,.37,.66);p[16]=0;p[20]=0;p[21]=1}
+  if(m==="working")p[18]=S.steps;
+  if(m==="ask"){ball(0,-.25,.16,0,.36,.02);p[19]=1}
+  if(m==="done"&&t<1.25){p.set([-.76,.42,-.32,-.04,.02,.32,.38,.71,.76,1.08]);ball(-.32,0,0);p[16]+=.02;p[19]=1}
+  if(m==="stopped"){for(let i=0;i<5;i++){p[i*2]*=.55;p[i*2+1]=.36}ball(0,.36,0);p[19]=-.4}
+  if(m==="failed"){for(let i=0;i<5;i++){p[i*2]=0;p[i*2+1]=1.1-.17*i}ball(0,-.16,.175);p[16]+=.02;p[19]=1}
+  if(S.out)p[12]=0}
+ /** One sixtieth of a second. Says whether anything still moves. */
+ step(S){const first=!this.mode,p=this.t,m=S.mode;let moves=0,hz=2.9,z=.52;if(m==="stopped"){hz=5.5;z=1}if(m==="thinking"){hz=3.4;z=1}if(m==="speaking"){hz=3.2;z=.72}
+  if(m!==this.mode){this.mode=m;if(!S.less&&!first)this.nod[1]=m==="ask"?22:m==="done"?-20:m==="stopped"||m==="failed"?0:this.nod[1]}
+  if(S.missed!==this.missed){if(this.missed!==undefined&&!S.less)this.shake[1]=48;this.missed=S.missed}
+  this.pose(p,S);for(let i=0;i<PARTS;i++){if(first||S.less){if(Math.abs(this.p[i*2]-p[i])>.004)moves=1;this.p[i*2]=p[i];this.p[i*2+1]=0}else moves=Math.max(moves,pull(this.p,i*2,p[i],i===18?2.4:i>9&&i<16?hz*.85:hz,i>15?1:z,STEP))}
+  if(m==="thinking"&&!S.less)moves=1;let a=0;if(m==="listening"){a=S.less?.4:Math.max(S.hear("l",.05),S.since<1.9?.3*Math.sin(Math.PI*S.since/1.9)**2:0);a=this.held=Math.max(a,this.held*.93);if(a<.012)a=this.held=0}moves=Math.max(moves,pull(this.in,0,a,4,1,STEP));
+  moves=Math.max(moves,this.speak(S,m==="speaking"),pull(this.nod,0,0,2.6,.34,STEP),pull(this.shake,0,0,5,.2,STEP));this.tint.set(m==="done"&&S.since>1.25?"you":TONEOF[m]);if(S.less&&this.tint.t<1)this.tint.t=.9;moves=Math.max(moves,this.tint.step(m==="stopped"));if(m==="done"&&!S.less&&S.since<1.5)moves=1;return moves>.004}
+ /** The voice moves the drop, in three times at once. A syllable knocks a bulge into it, each in another direction. A word stretches it and lets it lean the way the pitch goes. A sentence lifts it, and a pause lets it sit down.
+  Because the sound is known a moment ahead it gathers itself before a loud syllable, as a body does before it jumps. */
+ speak(S,on){const w=this.swing,e=this.env,live=on&&!S.less?1:0,h=(k,t)=>live?S.hear(k,t):0,L=S.live,loud=h("l",.05),soon=h("l",.17),lo=h("a",.05),mid=h("b",.05),hi=h("c",.03),near=(i,to,up,down)=>e[i]+=(to-e[i])*(1-Math.exp(-TAU*(to>e[i]?up:down)*STEP));
+  const rise=Math.max(0,loud-this.was);this.was+=(loud-this.was)*.2;near(0,loud,5,1.6);near(1,loud,.9,.35);const tone=S.pitch;near(2,live?tone:.5,3,3);near(3,live?tone:.5,.7,.7);const glide=(e[2]-e[3])*e[0],sit=live*ease((.16-e[0])/.16),gather=Math.max(0,soon-loud-.12);
+  this.flow+=STEP*(.35+3.4*e[0]+2*mid);this.quiet=loud<.12?this.quiet+STEP:0;
+  // a syllable begins
+  if(live&&rise>.1&&loud>.22&&this.rest<=0){const n=this.turn++,big=loud*(.55+.45*cl((loud-e[1])*1.6)),a=n*2.39996+.6*Math.sin(n*1.3),b=Math.PI/2+(((n*.618)%1)-.5)*1.5,c=n*1.73;w[3]-=0;w[2+1]+=big*4*Math.cos(2*b);w[4+1]+=big*4*Math.sin(2*b);w[6+1]+=big*(2.6+4.6*mid)*Math.cos(3*a);w[8+1]+=big*(2.6+4.6*mid)*Math.sin(3*a);w[10+1]+=(.5+3*hi)*Math.cos(4*c);w[12+1]+=(.5+3*hi)*Math.sin(4*c);w[15]+=.8*big*Math.cos(a);w[17]+=.9*big*(.35+Math.abs(Math.sin(a)));this.rest=6;
+   // only a stressed one throws a droplet, and out of the bulge it has made
+   if(loud>.6&&loud>e[1]+.12&&this.dry<=0){const B=this.bits,i=[0,1,2,3].find(i=>!B[i*8+6]);if(i!==undefined){const f=5.6+2.6*loud,x=Math.cos(a),y=Math.sin(a)*.8,z=.6*Math.sin(n*2.4),r=.1+.05*((n*.71)%1);B.set([x*.5,y*.5,z*.4,x*f,y*f,z*f*.5,r,0],i*8);this.dry=16+18*((n*.37)%1);if(big>.62&&i<3&&!B[i*8+14]){B.set([x*.5,y*.5,z*.3,x*f*.72-y*1.5,y*f*.72+x*1.5,-z*f*.4,r*.62,0],i*8+8)}}}}
+  this.rest--;this.dry--;
+  let m=pull(w,0,.16*e[0]+.06*loud-.07*gather-.04*sit,3.4,.6,STEP);m=Math.max(m,pull(w,2,-.17*lo-.07*e[0]+.36*gather+.09*sit,3.1,.24,STEP),pull(w,4,.9*glide,3.1,.3,STEP),pull(w,6,0,5.7,.15,STEP),pull(w,8,0,5.7,.15,STEP),pull(w,10,0,8.8,.13,STEP),pull(w,12,0,8.8,.13,STEP),pull(w,14,.12*Math.sin(this.flow*.43)*e[0],2,.4,STEP),pull(w,16,.2*e[1]+.7*glide-.13*sit-.2*gather,2.3,.42,STEP));
+  const B=this.bits;for(let i=0;i<BITS;i++){const k=i*8;if(!B[k+6])continue;m=1;B[k+7]+=STEP;const far=Math.hypot(B[k],B[k+1],B[k+2]);for(let c=0;c<3;c++){B[k+3+c]+=(-44*B[k+c]-1.2*B[k+3+c]-(c===1?2.5:0))*STEP;B[k+c]+=B[k+3+c]*STEP}if(B[k+7]>.2&&far<.58||B[k+7]>1.4){const f=B[k+6]*7,a=Math.atan2(B[k+1],B[k]);w[3]+=f*Math.cos(2*a);w[5]+=f*Math.sin(2*a);w[7]+=f*Math.cos(3*a);w[9]+=f*Math.sin(3*a);B[k+6]=0}}return on?Math.max(m,.01):m}
+ px(n,w,h){const x=this.pxs[n]??=new Pixels;return[x,x.size(w,h)]}
+ /** Around cx, cy, u pixels a unit. big: whether it is the large picture. */
+ draw(g,cx,cy,u,S,big){const v=i=>this.p[i*2],T=this.tint,lift=this.in[0]*S.live,w0=this.swing,talk=cl(v(21));u*=1+.17*lift;cx+=this.shake[0]*u*.24;cy+=this.nod[0]*u*.22;const zero=cy+.37*u,R=Math.max(0,v(16))*(1+.3*lift);
+  if(R>.008){const q=Array.from({length:10},(_,i)=>v(i)),w=Math.ceil(1.75*u),pool=.16*S.soft*(["stopped","failed","done","speaking"].includes(this.mode)?0:1),P=curve(q,S.soft,big?3:2),rs=P.map(a=>R*(1+pool*Math.exp(-(((Math.abs(a[2]-.5)-.25)/.09)**2))-pool*ease((Math.abs(a[2]-.5)-.38)*8))),ix=Math.floor(cx),iy=Math.floor(cy),[x,d]=this.px("line",w*2,w*2);wire(d,w*2,w*2,P,rs,w+cx-ix,w+zero-iy,u,T.dot,T.leaf,S.soft,.13,Math.max(1,.085*u),0,0,T.line,S.shine);x.put(g,ix-w,iy-w)}
+  if(this.mode==="done"&&!S.less)glint(g,cx-.3*u,zero+.02*u,u*1.3,S);const b=this.body,r=Math.max(0,v(12))*(1+.4*lift);if(r<.03)return;const soft=(x,t)=>t*Math.tanh(x/t),f=this.flow,near=this.env[0],rr=r*(1+w0[0]*S.live*talk);b.r=rr;b.tx=v(13);b.ty=v(14);b.tr=Math.min(r,Math.max(0,v(15)));for(let i=0;i<6;i++)b.m[i]=soft(w0[2+i*2]*S.live*talk,[.34,.34,.13,.13,.03,.03][i]);b.n=0;const put=(x,y,z,q,k)=>{b.B.set([x,y,z,q,k],b.n*5);b.n++};
+  // two slow lobes wander inside, faster the more it says: they keep the outline from ever coming back the same
+  if(talk>.05){const p1=(.2+.42*near)*rr*talk,p2=(.18+.5*near)*rr*talk;put(p1*Math.cos(f*.71),p1*Math.sin(f*.53+1),0,rr*.74,rr*.5);put(p2*Math.cos(2-f*.9),p2*Math.sin(f*.67+2.6),0,rr*.66,rr*.5);for(let i=0;i<BITS;i++){const k=i*8,q=this.bits;if(q[k+6])put(q[k]*rr/.7,q[k+1]*rr/.7,S.shine>.5?q[k+2]:0,Math.max(q[k+6]*talk,.9/u),rr*.34)}}
+  const x0=cx+(v(10)+w0[14]*talk*S.live)*u,y0=zero-(v(11)+w0[16]*talk*S.live)*u,W=Math.ceil((r>.4?1.62:Math.hypot(b.tx,b.ty)+r*1.7+.1)*u)+1,jx=Math.floor(x0),jy=Math.floor(y0),sh=g.createRadialGradient(x0,y0+.2*b.r*u,b.r*u*.55,x0,y0+.2*b.r*u,b.r*u*1.45);sh.addColorStop(0,"rgba(70,64,20,.26)");sh.addColorStop(.5,"rgba(70,64,20,.1)");sh.addColorStop(1,"rgba(70,64,20,0)");g.fillStyle=sh;g.beginPath();g.arc(x0,y0+.2*b.r*u,b.r*u*1.45,0,TAU);g.fill();
+  const[x,d]=this.px("drop",W*2,W*2);const m=S.shine,plain=t=>b.plain(t,W*2,W*2,W+x0-jx,W+y0-jy,u,T.pal,T.leaf,rr*(-.27+.6*b.m[1]),rr*(.36-.9*b.m[0]));if(m<=.01)plain(d);else{b.draw(d,W*2,W*2,W+x0-jx,W+y0-jy,u,T.lut);if(m<.99){const[,e]=this.px("mix",W*2,W*2);plain(e);for(let i=0;i<d.length;i+=4){const a=d[i+3],c=e[i+3];if(!(a|c))continue;const k=a&&c?m:a?1:0;d[i]=mix(e[i],d[i],k);d[i+1]=mix(e[i+1],d[i+1],k);d[i+2]=mix(e[i+2],d[i+2],k);d[i+3]=mix(c,a,m)}}}x.put(g,jx-W,jy-W)}
+ /** The glass of the bar, W by H pixels around cx, cy: the light that runs round its edge, and the edge that closes with the steps. */
+ glass(g,cx,cy,W,H,K,S){const pad=Math.ceil(9*K),w=Math.ceil(W+pad*2),h=Math.ceil(H+pad*2),[x0,d]=this.px("glass",w,h),r=H/2,a=Math.max(0,W/2-r),P=4*a+TAU*r,c=this.tint.pal,on=this.tint.two,v=i=>this.p[i*2],run=cl(v(17)),shut=v(18),plain=.4*v(19),there=cl(v(20)),head=(S.since/TURN)%1;
+  for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const x=i+.5-w/2,y=j+.5-h/2,qx=Math.max(Math.abs(x)-a,0),D=Math.sqrt(qx*qx+y*y)-r;if(D>pad)continue;const sy=y-2.2*K,dark=.11*Math.exp(-Math.max(0,Math.sqrt(qx*qx+sy*sy)-r+2*K)/(3.2*K));let e=D,l=plain,part=0,T=.6*K;
+   if(D>-8*K){const turn=qx>0?Math.atan2(qx,-y):0;part=x>=0?(qx>0?a+r*turn:y<0?x:2*a+Math.PI*r-x):(qx>0?P-a-r*turn:y<0?P+x:2*a+Math.PI*r-x);part=(part/P%1+1)%1;if(run>.01){const back=((head-part)%1+1)%1,t=(back<.92?Math.exp(-back*6.5):ease((back-.92)/.08))*run*S.calm;e-=t*1.1*K;l+=t*1.1}l=cl(l);T+=l*.9*K}
+   const inside=cl(.5-e),line=cl(T-Math.abs(e)+.5)*(part<=shut+.002?1:.22)*there,glow=l>0?(e>0?.5*l*Math.exp(-e/(2.6*K)):.5*l*Math.exp(e/(3.2*K))):0,up=cl(.5-y/H);let A=dark*(1-inside),R=60,G=56,B=24;const over=(r,gg,b,al)=>{const all=al+A*(1-al);if(all<=0)return;const m=al/all;R=mix(R,r,m);G=mix(G,gg,m);B=mix(B,b,m);A=all};
+   over(mix(248,255,up),mix(248,255,up),mix(234,251,up),inside*.95);if(glow>0)over(c[2][0],c[2][1],c[2][2],glow);if(line>0){const m=on*ease(1.1*(this.mode==="working"?part:Math.min(part,1-part)*2)),o=to(c[2],c[4],m);over(o[0],o[1],o[2],line)}d[k]=R;d[k+1]=G;d[k+2]=B;d[k+3]=A*255}
+  x0.put(g,cx-w/2,cy-h/2)}}
+/** Light that catches it, once, and only when something is done. */
+function glint(g,x,y,u,S){const t=(S.since-.3)/.7;if(!(t>0&&t<1))return;const i=t<.14?t/.14:Math.pow(1-(t-.14)/.86,2.2),R=u*.5*(.6+.4*i);g.save();g.globalAlpha=i;for(const[a,k]of[[0,1],[Math.PI/2,1]]){const X=Math.cos(a+.2)*R*k,Y=Math.sin(a+.2)*R*k,f=g.createLinearGradient(x-X,y-Y,x+X,y+Y);f.addColorStop(0,"#fff0");f.addColorStop(.5,"#fff");f.addColorStop(1,"#fff0");g.strokeStyle=f;g.lineWidth=Math.max(1,u*.045);g.beginPath();g.moveTo(x-X,y-Y);g.lineTo(x+X,y+Y);g.stroke()}g.restore()}
+
+/** The pointer: the drop of the logo, hanging by its tip. The tip is the place it shows and is there first; the neck bends, and the heavy belly swings after it and sags. */
+const HANG=[.38,-1];
+class Drip{constructor(){this.tint=new Tint("on");this.v=new Float64Array(4);this.dip=new Float64Array(2);this.sag=new Float64Array(2);this.px=new Pixels}
+ at(x,y,s){this.v.set([x+HANG[0]*s,0,y-HANG[1]*s,0])}
+ /** x, y: the tip; s: its length in pixels. Says whether it still moves. */
+ step(x,y,s,dt,less){let m=this.tint.step();if(less){this.at(x,y,s);return m}m=Math.max(m,pull(this.dip,0,0,3.6,.26,dt)*3);const k=s*(1-this.dip[0]);m=Math.max(m,pull(this.v,0,x+HANG[0]*k,3.5,.3,dt)*.1,pull(this.v,2,y-HANG[1]*k,4,.34,dt)*.1,pull(this.sag,0,cl(this.v[3]/(60*s),-.25,.3),4.2,.3,dt));const X=this.v[0]-x,Y=this.v[2]-y,l=Math.hypot(X,Y),top=1.75*s;if(l>top){this.v[0]=x+X/l*top;this.v[2]=y+Y/l*top}return m>.01}
+ draw(g,x,y,s,much=0,one=1){const X=(this.v[0]-x)/s,Y=(y-this.v[2])/s,l=Math.hypot(X,Y),fat=.46/Math.pow(Math.max(.5,l),.42)*(1+.5*this.dip[0]),bx=X*.66+.03,by=Y*.4,P=[],R=[];for(let i=0;i<=12;i++){const t=i/12,a=(1-t)**2,b=2*t*(1-t),c=t*t;P.push([b*bx+c*X,b*by+c*Y]);R.push(.035+(fat-.035)*Math.pow(t,1.55))}
+  const w=Math.ceil(3*s),d=this.px.size(w*2,w*2);wire(d,w*2,w*2,P,R,w,w,s,this.tint.dot,this.tint.leaf,1,.26,Math.max(1,s*.1),1.1*one,1.2,this.tint.line,much,.05);g.drawImage((this.px.g.putImageData(this.px.img,0,0),this.px.c),Math.round(x)-w,Math.round(y)-w)}}

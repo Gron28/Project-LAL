@@ -1,0 +1,8 @@
+# LAL needs nothing but Python: install.cmd (Windows) and install.sh (Linux) copy it. This file only holds the rules for the code.
+[tool.ruff]
+line-length = 150
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "N"]
+ignore = ["E501", "N818", "B905"]     # sentences may be longer; Trouble is a good name; zip() of unequal lists is meant

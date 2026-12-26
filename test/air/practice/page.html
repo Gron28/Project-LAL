@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Practice page</title>
+<style>
+  body { font: 16px "Segoe UI", sans-serif; margin: 20px }
+  label { display: inline-block; margin: 6px 12px 6px 0 }
+  table { border-collapse: collapse }
+  td, th { border: 1px solid #888; padding: 4px 10px }
+  #tall { height: 2000px; background: linear-gradient(#eef, #fee) }
+  [role=switch] { border: 1px solid #444; border-radius: 12px; padding: 4px 10px; display: inline-block }
+  [contenteditable] { border: 1px solid; width: 300px; min-height: 60px }
+</style>
+<body>
+<nav aria-label="Main"><a href="#home">Home</a> <a href="#news">News</a></nav>
+<h1>Practice page</h1>
+<p>This page is for <b>tests</b>, see <a href="#help">the help page</a> for more. It has a second sentence.</p>
+<form>
+  <label>Name <input id="name"></label>
+  <label for="mail">E-mail</label><input id="mail" type="email" placeholder="you@example.com"><br>
+  <div>City</div><input id="city"><br>
+  <input id="search" type="search" placeholder="Search the shop">
+  <label>Password <input type="password" id="secret" value="secret"></label>
+  <label>Amount <input type="number" id="amount" value="3" min="0" max="10"></label>
+  <label>Volume <input type="range" id="volume" value="40"></label><br>
+  <label>Notes <textarea id="notes" rows="4" cols="40">first line
+second line</textarea></label>
+  <label>Size <select id="size"><option>Small</option><option selected>Medium</option><option>Large</option></select></label>
+  <label><input type="checkbox" id="newsletter" checked> Newsletter</label>
+  <label><input type="radio" name="colour" id="red"> Red</label>
+  <label><input type="radio" name="colour" id="blue" checked> Blue</label>
+  <label for="country">Country</label><input id="country" list="lands">
+  <datalist id="lands"><option>Argentina</option><option>Austria</option></datalist>
+  <span role="switch" tabindex="0" aria-checked="true">Dark mode</span>
+  <button type="button">Save</button>
+  <button type="button" disabled>Delete</button>
+  <button type="button" title="Print the page"><svg width="16" height="16"><rect width="16" height="16"/></svg></button>
+  <input value="fixed" readonly aria-label="Order number">
+</form>
+<fieldset><legend>Delivery</legend><button type="button">Save</button><input type="date" aria-label="Day"></fieldset>
+<ul><li>Apples</li><li><a href="#pears">Pears</a></li><li>Plums and <i>cherries</i></li></ul>
+<table>
+  <caption>Prices</caption>
+  <tr><th>Fruit</th><th>Price</th></tr>
+  <tr><td>Apple</td><td>1.20</td></tr>
+  <tr><td>Pear</td><td><button type="button">Buy</button></td></tr>
+</table>
+<div role="tablist" aria-label="Views">
+  <button role="tab" aria-selected="true">List</button>
+  <button role="tab" aria-selected="false">Map</button>
+</div>
+<details><summary>More options</summary>Hidden text</details>
+<div contenteditable aria-label="Message">Dear <b>Bob</b>,</div>
+<svg role="img" aria-label="A red square" width="40" height="40"><rect width="40" height="40" fill="red"/></svg>
+<div id="plain" onclick="note('pressed the plain text')" style="cursor: pointer">A text that can be pressed</div>
+<div id="tall">Tall area</div>
+<button type="button">At the bottom</button>
+<h2>What happened</h2>
+<ol id="record"></ol>
+<script>
+  // Everything that is done to the page is written down in its own text, where a test can read it.
+  const record = document.getElementById("record")
+
+  function note(text, key = "") {
+    const last = record.lastElementChild
+    if (key && last && last.dataset.key === key) last.textContent = text      // typing a word is one entry, not one for each letter
+    else record.append(Object.assign(document.createElement("li"), {textContent: text}))
+    record.lastElementChild.dataset.key = key
+  }
+
+  document.addEventListener("click", event => {
+    const thing = event.target.closest("button, a, summary, [role=switch]")
+    if (!thing) return
+    if (thing.matches("[role=switch]")) thing.setAttribute("aria-checked", thing.getAttribute("aria-checked") !== "true")
+    if (thing.matches("[role=tab]")) for (const tab of thing.parentElement.children) tab.setAttribute("aria-selected", tab === thing)
+    const group = thing.closest("fieldset")
+    note("pressed " + (thing.textContent.trim() || thing.title) + (group ? " in " + group.firstElementChild.textContent : ""))
+  })
+  document.addEventListener("input", event => {
+    const field = event.target, kind = field.type
+    if (kind === "password") return
+    const value = kind === "checkbox" || kind === "radio" ? (field.checked ? "on" : "off") : field.isContentEditable ? field.innerText : field.value
+    note(`${field.id || "message"} is ${value}`, field.id)
+  })
+</script>
+</body>
+</html>
