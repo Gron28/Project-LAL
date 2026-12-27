@@ -182,6 +182,7 @@ These rules go by what stands on a button and around it. One with an unusual nam
   Without it there is no call.
 - **Linux:** a session with Wayland lets no program see or use others. Choose “X11” or “Xorg” when you log in. The settings are a simple menu there, and Air cannot work behind your windows.
   A card that waits for your OK has no window of its own there: Air tells you, and you answer aloud or in writing.
+  On a desktop without a compositor, Air cannot read the controls of programs made with Qt.
 - **macOS:** only the conversation in the terminal, and it was not tried.
 - Programs that run as administrator cannot be used, and the speech recognition needs a processor of Intel or AMD.
 - Linux was tested by programs, not yet in everyday use.

@@ -663,6 +663,7 @@ class Waiting(Base):
         self.assertRaises(Stopped, device.go)
         self.assertTrue(desk.halted)
 
+    @unittest.skipIf(time.get_clock_info("monotonic").resolution > 0.001, "before Python 3.13 the clock of Windows goes in steps of 16 ms")
     def test_right_after_a_rest_the_screen_is_not_looked_at_twice(self):
         """Between two parts of a series. A touch of the owner, or half a second, makes the last look old."""
         desk, device = self.device(Settings)

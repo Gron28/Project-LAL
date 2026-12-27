@@ -336,6 +336,7 @@ class Sending(Boxed):
                 self.do(*actions)
                 self.assertEqual(self.box.effects, told)
 
+    @unittest.skipIf(time.get_clock_info("monotonic").resolution > 0.001, "before Python 3.13 the clock of Windows goes in steps of 16 ms")
     def test_another_window_in_between(self):
         self.look()
         text = self.at("Text editor")

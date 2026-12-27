@@ -1169,6 +1169,7 @@ class Acting(Desk):
             self.refused("stopped", self.stroke, [[200, 200], [500, 200]])
         self.assertEqual(self.screen.log[-2:], [("button", 1, False), ("move", 900, 700)])
 
+    @unittest.skipIf(time.get_clock_info("monotonic").resolution > 0.001, "before Python 3.13 the clock of Windows goes in steps of 16 ms")
     def test_the_owner_takes_the_mouse_just_before(self):
         ready = act.ready
         used = lambda q: (ready(q), watch.theirs("mouse", time.monotonic()))[0]
