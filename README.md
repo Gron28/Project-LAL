@@ -74,7 +74,7 @@ LAL sends no usage numbers. Models that Ollama runs on its own computers do not 
 
 This is version 1.0. It was built and tried on few computers, so you will meet mistakes on yours. Stay near while Air works, above all when something important is open.
 
-On Windows 11 with Smart App Control, Air cannot start a call, because the part that sees the screen is made on your computer and has no signature. LAL itself works there. On Linux, Air needs an X11 session. [All limits](docs/air/guide.md#limits).
+On Windows 11 with Smart App Control, Air cannot start a call, because the part that sees the screen is made on your computer and has no signature. On Linux, Air needs an X11 session. [All limits](docs/air/guide.md#limits).
 
 When something goes wrong, [open an issue](https://github.com/Gron28/Project-LAL/issues) with what you did, what happened, and what `lal doctor` or `air doctor` says. Read it before you send it: an issue is public.
 
