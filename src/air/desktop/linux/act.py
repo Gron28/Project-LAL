@@ -10,7 +10,7 @@ import bus
 import camera
 import desk
 from base import Refused, figure, flat, inside, meet, middle, short
-from keys import MEDIA, Layout, parts, pieces, portions
+from keys import MEDIA, Layout, in_group, parts, pieces, portions
 import look
 import read
 import watch
@@ -517,7 +517,7 @@ def layout():
         x.XDisplayKeycodes(d.at, least, most)
         x.XkbGetState(d.at, 0x100, locks)
         codes = range(least.value, most.value + 1)
-        symbols = {(code, level): x.XkbKeycodeToKeysym(d.at, code, locks.group, level) for code in codes for level in range(4)}
+        symbols = in_group(lambda *place: x.XkbKeycodeToKeysym(d.at, *place), codes, locks.group)
         return Layout(symbols, letter, bool(locks.mods & 2), bool(locks.mods & 16))
     finally:
         d.close()

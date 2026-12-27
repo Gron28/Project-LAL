@@ -26,6 +26,17 @@ def parts(text):
     return [{"plus": "+", "minus": "-"}.get(part.strip(), part.strip()) for part in text.split("+")]
 
 
+def in_group(symbol, codes, group):
+    """The `symbols` of a Layout. `symbol(key, group, level)` asks the system. With several layouts at once each is a group, and a key that is the
+    same in all of them, such as Enter, has only the first one: X then counts from the beginning again, but does not say so when it is asked."""
+    found = {}
+    for code in codes:
+        rows = [[symbol(code, one, level) for level in range(4)] for one in range(4)]
+        many = max((one + 1 for one, row in enumerate(rows) if any(row)), default=1)
+        found.update({(code, level): number for level, number in enumerate(rows[group % many])})
+    return found
+
+
 class Layout:
     """`symbols` is {(key, level): number}. Level 1 is with Shift, 2 with AltGr, 3 with both. `letter` gives the letter of a number, or "". `caps`,
     `numbers`: whether Caps Lock and Num Lock are on."""

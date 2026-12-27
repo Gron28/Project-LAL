@@ -158,6 +158,15 @@ class Keyboard(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "“hyper”"):
             found.combination("hyper+a")
 
+    def test_several_layouts_at_once(self):
+        """Enter has only the first group, whichever layout is chosen; the key beside it has a letter of its own in the second one."""
+        there = {(36, 0, 0): keys.NAMES["enter"], (47, 0, 0): ord(";"), (47, 1, 0): ord("ñ"), (47, 1, 1): ord("Ñ")}
+        ask = lambda *place: there.get(place, 0)
+        first, second, third = (keys.in_group(ask, (36, 47, 99), group) for group in range(3))
+        self.assertEqual({found[36, 0] for found in (first, second, third)}, {keys.NAMES["enter"]})
+        self.assertEqual([chr(found[47, 0]) for found in (first, second, third)], [";", "ñ", ";"])
+        self.assertEqual((second[47, 1], second[99, 0]), (ord("Ñ"), 0))
+
     def test_a_line_break_ends_a_piece(self):
         text = "Dear Ana,\n\nthis line is longer than one piece\n"
         self.assertEqual("".join(keys.pieces(text)), text)

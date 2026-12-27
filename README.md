@@ -12,8 +12,8 @@ It is free, for Windows and Linux, and needs nothing but Python and [Ollama](htt
 
 | | |
 |---|---|
-| Windows | Download this folder and double-click `install.cmd` |
-| Linux | `sh install.sh` |
+| Windows | [Download it](https://github.com/Gron28/Project-LAL/archive/refs/heads/main.zip), unpack it, and double-click `install.cmd` |
+| Linux | [Download it](https://github.com/Gron28/Project-LAL/archive/refs/heads/main.zip), unpack it, and run `sh install.sh` in the folder |
 
 It says what it makes, asks once, and needs no administrator. At the first start LAL looks at your computer, helps with Ollama and a first model, and offers to install Air.
 
@@ -44,6 +44,12 @@ Air listens, answers aloud, and uses your programs: it looks at the screen, clic
 | What you say to Air, and pictures of the screen | Anthropic | you let Air think with Claude |
 
 LAL sends no usage numbers. Models that Ollama runs on its own computers do not appear in it.
+
+## Try it and tell us
+
+This is version 1.0. It was built and tried on few computers, so you will meet mistakes on yours. Stay near while Air works, above all when something important is open.
+
+When something goes wrong, [open an issue](https://github.com/Gron28/Project-LAL/issues) with what you did, what happened, and what `lal doctor` or `air doctor` says. Read it before you send it: an issue is public.
 
 ## For developers
 

@@ -1299,7 +1299,12 @@ def _seeks(name):
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish", "cmd", "powershell", "pwsh", "wsl", "su"}
 RIGHTS = {"sudo", "doas", "runas"}
 BEFORE = RIGHTS | {"nohup", "time", "env", "command", "exec", "start", "call", "xargs", "nice", "watch", "then", "do", "else", "if", "!", "{",
-                   "start-process", "eval"}
+                   "start-process", "eval", "timeout", "setsid", "stdbuf", "ionice"}
+# Programs that carry a command to somewhere else: another computer, a container, another terminal. Where in the line it begins is known only for the
+# two that are used most, with the options that take a value; for the others it may begin at every word.
+VALUED = {"ssh": "BbcDEeFIiJLlmOopQRSWw", "wsl": "due"}
+CARRIES = set("""plink mosh tailscale sshpass sftp tmux screen docker docker-compose podman nerdctl kubectl oc adb lxc distrobox toolbox flatpak-spawn
+    nsenter chroot runuser gosu parallel ansible vagrant gcloud fly flyctl winrs psexec psexec64 paexec invoke-command icm busybox""".split())
 READS = {"python", "python3", "py", "node", "perl", "ruby", "php"}
 ERASES = {"rm", "rmdir", "rd", "unlink", "shred", "sdelete", "diskpart", "fdisk", "parted", "wipefs", "vssadmin", "wbadmin", "bcdedit", "taskkill",
           "pkill", "killall", "userdel", "deluser", "logoff", "spps", "takeown"}
@@ -1309,7 +1314,7 @@ TAKEN = "⌦"
 INSIDE = re.compile(r"rmtree|rmsync|os\.(?:remove|unlink|rmdir|system)|\.unlink\(|unlinksync|remove-item|\brm -|\b"
                     r"(?:drop|truncate) (?:table|database)|\bdelete from\b", re.I)
 WITH = {"truncate": r"-s", "cipher": r"/w", "icacls": r"/(?:reset|deny|remove|grant)", "chmod": r"-r", "chown": r"-r", "crontab": r"-r",
-        "regedit": r"/s"}
+        "regedit": r"/s", "rsync": r"--(?:del|remove-)", "robocopy": r"/(?:mir|purge|mov)", "sftp": r"-b"}
 # Programs with orders of their own (“docker prune”): what of these deletes, and what goes out to others.
 MANAGERS = set("""git gh glab docker docker-compose podman kubectl helm terraform aws gcloud az gsutil npm pnpm yarn pip pip3 uv cargo conda brew apt
     apt-get dnf yum zypper pacman snap flatpak winget choco scoop rclone heroku vercel netlify firebase supabase wrangler fly flyctl systemctl
@@ -1360,9 +1365,12 @@ def commands(line, deep=0):
         while parts and (re.match(r"\w+=", parts[0]) or parts[0].lower() in BEFORE):
             if parts[0].lower() in RIGHTS:
                 yield before, parts[0].lower(), parts[1:]
+            gets = parts[0].lower() == "xargs"      # what it is about comes out of the pipe
             parts = parts[1:]
-            while parts and re.match(r"[-/]\w+$", parts[0]):
+            while parts and re.match(r"[-/]\w+$|\d+[smhd]?$|\{\}$", parts[0]):
                 parts = parts[1:]
+            if gets and parts:
+                parts = [*parts, "…"]
         if not parts:
             continue
         name = re.sub(r"\.(?:exe|cmd|bat|com|ps1)$", "", re.split(r"[\\/]", parts[0])[-1].lower())
@@ -1373,10 +1381,38 @@ def commands(line, deep=0):
         if name in SHELLS:
             inside += [parts[n + 1] if len(parts) == n + 2 or name not in ("cmd", "powershell", "pwsh") else " ".join(parts[n + 1:])
                        for n, part in enumerate(parts[:-1]) if re.fullmatch(r"[-/](?:l?c|k|command)", part, re.I)]
-        if name in ("wsl", "ssh"):
-            inside.append(" ".join([part for part in parts[1:] if not part.startswith("-")][name == "ssh":]))
+        if name in VALUED:
+            inside += _carried(name, parts[1:])
+        if name in CARRIES:
+            inside += [re.sub(r"^-[\w-]+=", "", " ".join(parts[n:])) for n in range(1, len(parts))]
         for part in inside:
-            yield from commands(part, deep + 1)
+            for n, (sign, *command) in enumerate(commands(part, deep + 1)):
+                yield before if not n else sign, *command   # what comes out of a pipe goes to the first one of them
+
+
+def _carried(name, words):
+    """The commands that a line for ssh or wsl brings along: the one for over there, and those that an option of ssh runs here."""
+    found, place = [], name != "ssh"                        # ssh wants to know the computer first
+    while words:
+        word, *words = words
+        if word == "--":
+            if place:
+                break
+        elif re.match(r"-\w", word):
+            at = next((n for n, letter in enumerate(word[1:], 2) if letter in VALUED[name]), 0)
+            value = word[at:] if at else ""
+            if at and not value and words:
+                value, *words = words
+            if re.match(r"\w+command[ =]", value, re.I):
+                found.append(re.split(r"[ =]", value, maxsplit=1)[1])
+        elif word.startswith("--"):
+            words = words[1:] if word in ("--distribution", "--user", "--cd") else words
+        elif place:
+            words = [word, *words]
+            break
+        else:
+            place = True
+    return [*found, " ".join(words)] if words else found
 
 
 def destroys(line):
@@ -1394,6 +1430,10 @@ def _destroys(before, name, rest):
     hidden = name in SHELLS and any(re.match(r"-e(?:nc?|c|ncodedcommand)?$", part) for part in told)
     if hidden or name in SHELLS | READS and before == "|" and not orders:
         # what comes out of the pipe is run, or something that is written so that nobody can read it
+        return True
+    if (name in SHELLS or name == "ssh") and any(re.match(r"<(?!<)", part) for part in rest):       # a file that nobody has seen
+        return True
+    if name == "ssh" and before == "|" and not _carried(name, rest):                                # a shell over there runs what comes
         return True
     if name in ("del", "erase", "ri"):                      # “del” is also a word of Spanish
         return len(rest) == 1 or any(re.search(r"[*./\\:]", part) for part in rest)
