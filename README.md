@@ -98,3 +98,7 @@ docs        how LAL and Air are built, and the guide to Air
 ```
 
 Only Python's standard library, and no build step. `python test/lal/run.py` and `python test/air/run.py` run the tests. [How LAL is built](docs/lal/design.md), [how Air is built](docs/air/design.md).
+
+## Licence
+
+[MIT](LICENSE): use it, change it and pass it on, as long as the licence stays with it. The models and voices that LAL and Air download have licences of their own.
