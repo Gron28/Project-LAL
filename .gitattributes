@@ -1,6 +1,8 @@
-# Shell scripts MUST keep LF endings or they fail on Linux with
-# "bad interpreter: /usr/bin/env bash^M". This repo is authored across Windows and
-# Linux, so pin line endings explicitly rather than trusting each clone's autocrlf.
-*.sh   text eol=lf
-gpu.sh text eol=lf
-*.py   text eol=lf
+* text=auto
+air text eol=lf
+lal text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.ico binary
+*.png binary
+*.woff2 binary

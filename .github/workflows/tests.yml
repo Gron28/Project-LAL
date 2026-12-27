@@ -1,0 +1,38 @@
+# The tests of LAL and Air on clean computers, and Air's screen helper on a real desktop without a monitor. No model runs.
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.part }} (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lal, air]
+        os: [ubuntu-24.04, windows-2025]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python test/${{ matrix.part }}/run.py
+
+  linux-screen:
+    name: screen helper on Ubuntu 24.04 with X11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag air-desktop test/air/linux
+      - run: docker run --rm --init --network none --volume "$PWD:/air:ro" air-desktop sh /air/test/air/linux/start.sh python3 /air/test/air/linux/live_linux.py
+      - name: without a compositor (programs made with Qt cannot be read there yet, see the limits in the guide)
+        continue-on-error: true
+        run: docker run --rm --init --network none --env COMPOSITOR=none --volume "$PWD:/air:ro" air-desktop sh /air/test/air/linux/start.sh python3 /air/test/air/linux/live_linux.py

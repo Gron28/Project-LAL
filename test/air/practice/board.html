@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<!-- A board to draw on, a map and two pictures. The page writes down what it is told. -->
+<title>Practice board</title>
+<style>
+body { margin: 8px; font: 15px sans-serif }
+#board { position: relative; width: 700px; height: 380px }
+#board canvas { position: absolute; left: 0; top: 0; border: 1px solid #888 }
+#pens { position: absolute; left: 16px; top: 12px; background: #fff }
+.leaflet-container { position: relative; width: 420px; height: 160px; background: #cde }
+.row { display: flex; gap: 12px; margin: 8px 0 }
+img { width: 200px; height: 150px }
+</style>
+<div id="board">
+  <canvas class="static" width="700" height="380"></canvas>
+  <canvas class="live" width="700" height="380"></canvas>
+  <div id="pens"><button>Pen</button> <button>Share</button></div>
+</div>
+<div class="row">
+  <div class="leaflet-container" tabindex="0"><a href="#in">Zoom in</a></div>
+  <img alt="Lamp" data-colour="gold">
+  <a href="#chair"><img alt="Chair" data-colour="tan"></a>
+</div>
+<p id="told">nothing drawn</p>
+<script>
+const live = document.querySelector(".live"), pen = live.getContext("2d");
+let drawn = 0, places = 0;
+for (const picture of document.querySelectorAll("img"))
+  picture.src = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect width='200' height='150' fill='${picture.dataset.colour}'/></svg>`;
+live.addEventListener("pointerdown", e => {
+  live.setPointerCapture(e.pointerId);
+  places = 1;
+  pen.lineWidth = 3;
+  pen.beginPath();
+  pen.moveTo(e.offsetX, e.offsetY);
+});
+live.addEventListener("pointermove", e => {
+  if (!places) return;
+  for (const at of e.getCoalescedEvents().concat(e)) { places++; pen.lineTo(at.offsetX, at.offsetY); }
+  pen.stroke();
+});
+live.addEventListener("pointerup", () => {
+  document.getElementById("told").textContent = `lines drawn: ${++drawn}, places: ${places}`;
+  places = 0;
+});
+</script>
+</html>

@@ -1,0 +1,83 @@
+# What somebody does who has just found LAL, on a clean computer: install it, get Ollama, find and fetch a model, install Air, and connect Claude Code.
+# No model answers, and nobody signs in.
+name: first start
+on:
+  push:
+    branches: [main, lal-air]
+  schedule:
+    - cron: "17 9 * * 1"        # every Monday, because what it downloads can change or disappear without a change here
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: install LAL
+        shell: cmd
+        run: call install.cmd --yes
+      - name: without Ollama it says what to do
+        shell: cmd
+        run: |
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" doctor
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" models && exit /b 1
+          exit /b 0
+      - name: get Ollama
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile "$env:RUNNER_TEMP\OllamaSetup.exe"
+          Start-Process "$env:RUNNER_TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT", "/NORESTART"
+          # Not waited for: it ends only when Ollama, which it opens, is closed.
+          foreach ($i in 1..120) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; exit 0 } catch { Start-Sleep 2 } }
+          exit 1
+      - name: find a model and fetch it
+        shell: cmd
+        run: |
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" search qwen3 || exit /b 1
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" get qwen3:0.6b || exit /b 1
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" models | findstr qwen3:0.6b
+      - name: install Air
+        shell: cmd
+        run: |
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" air install || exit /b 1
+          call "%LOCALAPPDATA%\Programs\LAL\lal.cmd" doctor
+      - name: Air finds Claude Code
+        shell: pwsh
+        run: |
+          Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+          $env:PYTHONPATH = "$env:LOCALAPPDATA\Programs\LAL Air\src"
+          python -c "import sys; from air.claude import Claude, program; print(program(), '|', Claude('sonnet').problem()); sys.exit(Claude('sonnet').problem() != 'claude signed out')"
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: install LAL
+        run: sh install.sh --yes
+      - name: without Ollama it says what to do
+        run: |
+          "$HOME/.local/bin/lal" doctor
+          ! "$HOME/.local/bin/lal" models
+      - name: get Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          curl -fs http://127.0.0.1:11434/api/version || (nohup ollama serve > "$RUNNER_TEMP/ollama.txt" 2>&1 &)       # these computers may have no systemd
+          for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && exit 0; sleep 2; done
+          exit 1
+      - name: find a model and fetch it
+        run: |
+          "$HOME/.local/bin/lal" search qwen3
+          "$HOME/.local/bin/lal" get qwen3:0.6b
+          "$HOME/.local/bin/lal" models | grep qwen3:0.6b
+      - name: install Air
+        run: |
+          "$HOME/.local/bin/lal" air install
+          "$HOME/.local/bin/lal" doctor
+      - name: Air finds Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          PYTHONPATH="$HOME/.local/lib/lal-air/src" python3 -c "import sys; from air.claude import Claude, program; print(program(), '|', Claude('sonnet').problem()); sys.exit(Claude('sonnet').problem() != 'claude signed out')"
