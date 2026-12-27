@@ -18,6 +18,7 @@ from air.core import words                                          # noqa: E402
 from air.core import gestures                                       # noqa: E402
 from air.core.brake import Brake                                    # noqa: E402
 from air.core.device import Device, patches                                  # noqa: E402
+from air.core.kinds import Sent                                      # noqa: E402
 from air.core.profiles import LOCAL, Profile                               # noqa: E402
 from air.desktop.port import Refused                                 # noqa: E402
 from air.core.tools import ACTIONS, AIMED, LANDS, UNSURE, Step, Tool, Toolbox, Wrong, _found, aimed, bundles, checked, written  # noqa: E402
@@ -751,6 +752,55 @@ class Interrupted(Boxed):
         self.assertLess(time.monotonic() - began, 3)
         self.assertRegex(answer.text, "Broken off: hold_key.*Not sent: key. Reason: the owner is speaking")
         self.assertEqual(self.desk.down, [])
+
+    def test_a_text_is_finished_and_nothing_after_it_is_sent(self):
+        """The owner only goes on talking. Half a text helps nobody, but Enter waits until the model knows the words."""
+        self.do(("left_click", {"coordinate": self.at("Text editor")}))
+        play, entered, ends = self.desk.play, threading.Event(), threading.Event()
+
+        def slow(events, *more):
+            entered.set()
+            cut = ends.wait(0.6)
+            return Sent(0, len(events), "cut", part=3) if cut else play(events, *more)
+        with mock.patch.object(self.desk, "play", slow), mock.patch.object(self.desk, "cut", ends.set):
+            speaks = threading.Thread(target=lambda: (entered.wait(5), self.box.cut()))
+            speaks.start()
+            answer = self.do(("type", {"text": "a long text"}), ("key", {"text": "Return", "risk": "none"}))
+            speaks.join()
+        self.assertRegex(answer.text, "Sent 1 of 2: type. Not sent: key. Reason: the owner is speaking")
+        self.assertEqual(self.program().text, "a long text")
+
+    def test_a_stop_ends_a_text_in_the_middle(self):
+        """Also when the owner has said something else right before it."""
+        self.do(("left_click", {"coordinate": self.at("Text editor")}))
+        entered, ends = threading.Event(), threading.Event()
+
+        def slow(events, *more):
+            entered.set()
+            self.assertTrue(ends.wait(3))
+            return Sent(0, len(events), "cut", part=3)
+
+        def speaks():
+            entered.wait(5)
+            self.box.cut()
+            time.sleep(0.1)
+            self.assertFalse(ends.is_set())
+            self.stop.set()
+            self.box.halt()
+        with mock.patch.object(self.desk, "play", slow), mock.patch.object(self.desk, "cut", ends.set):
+            owner = threading.Thread(target=speaks)
+            owner.start()
+            answer = self.do(("type", {"text": "a long text"}))
+            owner.join()
+        self.assertTrue(ends.is_set())
+        self.assertIn("The owner stopped this", answer.text)
+        self.assertEqual(self.program().text, "")
+
+    def test_words_right_before_a_text_keep_it_from_being_begun(self):
+        self.do(("left_click", {"coordinate": self.at("Text editor")}))
+        self.brake.answers = [self.box.cut]
+        self.assertIn("Sent 0 of 1", self.do(("type", {"text": "late"})).text)
+        self.assertEqual(self.program().text, "")
 
     def test_a_cut_between_two_parts_is_not_lost(self):
         """It comes after the brake has looked and before the first event goes out."""

@@ -103,6 +103,7 @@ class Toolbox:
         self.owed = False                   # they said something while the model was writing a call that cannot know of it
         self.running, self.ended, self.short = False, -1e9, False       # whether a call runs, when the last one ended, whether not all of it was done
         self.now = 0, 0                     # the era and the count of new words when the running call began
+        self.writing = False                # a text is being typed and nothing else: new words let it come to its end, a stop does not
         self.known = {}                     # the windows of the last answer, to tell what is new
         self.stirred = self.untold = False  # whether the screen has changed since the running call began, see _rest; whether something went out since
         # What the actions of the running call have changed: (number of the action from 1, boxes in pixels of the desktop) for each one that is known.
@@ -143,12 +144,12 @@ class Toolbox:
             self.open, self.owed, self.short = True, False, False
 
     def cut(self):
-        """The owner says something new. What is left of the running series is not sent. When the model is writing a call just now, that one is not
-        done either, because it does not know the words yet."""
+        """The owner says something new. What is left of the running series is not sent; only a text that is being typed is finished, because half
+        of one helps nobody. When the model is writing a call just now, that one is not done either, because it does not know the words yet."""
         with self.small:
             self.fresh += 1
             self.owed = not self.running
-        self._cut_device()
+        self._cut_device(spares=True)
 
     def drop(self):
         """Whoever called does not wait for the answer any more, so what is left of the running series is not sent. It may come late, when nothing
@@ -173,13 +174,16 @@ class Toolbox:
         with self.small:
             self.owed = self.short = False
 
-    def _cut_device(self):
-        """Ends what is being sent. The call may be between two parts of its series just now, so this is repeated until the call is over. On a thread
-        of its own, because the helper may take a moment and whoever stops must not wait."""
+    def _cut_device(self, spares=False):
+        """Ends what is being sent; with `spares`, a text comes to its end first. The call may be between two parts of its series just now, so this is
+        repeated until the call is over. On a thread of its own, because the helper may take a moment and whoever stops must not wait."""
         def insist():
             while self.running and self.now != (self.era, self.fresh):
                 try:
-                    self.device.cut()
+                    with self.small:
+                        spared = spares and self.writing
+                    if not spared:
+                        self.device.cut()
                 except (Trouble, RuntimeError, OSError) as problem:     # its helper is just being started again: then nothing is being sent either
                     self.log(f"cut: {type(problem).__name__}")
                 time.sleep(0.03)
@@ -528,7 +532,14 @@ owner then, so you do not."""
             if not passed.ok:
                 return index, begun, passed.text or "it was refused", facts
             rest = list(passed.rest or ())
-            sent = self.device.play(passed.events, passed.keys_to, passed.over)
+            with self.small:                        # words that come before this keep the text from being begun, later ones let it be finished
+                if self.fresh != fresh:
+                    return index, begun, SPEAKS, facts
+                self.writing = bool(passed.events) and all(event[0] == "text" for event in passed.events)
+            try:
+                sent = self.device.play(passed.events, passed.keys_to, passed.over)
+            finally:
+                self.writing = False
             if sent.done or sent.part:
                 last = over_at(ends, len(events) - len(rest) - 1)
                 # While something is held nothing is waited for between the actions, and nobody can say which of them did it.

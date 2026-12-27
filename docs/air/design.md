@@ -85,7 +85,8 @@ conversation.
   no order from it. The name, typed words, and all that is said while Air works never wait. “Stop” takes back what is held, and the first answer ends the waiting.
 - **Addresses** (`core/links.py`). Whatever the model got from a search or a page word for word it may fetch. One that it made itself goes through the brake like an address for the
   browser, because it can carry anything to anybody. With `auto` it passes, as everything on the web does.
-- **Words in the middle of the work** are a message of their own. The work goes on until the model has read them, but no further action of a series is sent.
+- **Words in the middle of the work** are a message of their own. The work goes on until the model has read them. A text that is being typed
+  is finished, but no further action of a series is sent, so an Enter after it waits until the model knows the words. A “stop” ends a text in the middle.
 - **Rests.** The hands rest for several reasons at once: “wait”, Esc, the owner's own mouse. They move again when none is left. A new request ends a “wait”.
 - **The button of a headset** (`headset.py`, Windows only, off until `/headset` chooses one). Windows gives these buttons to the player in charge and to nobody else, never as keys. So
   a small program plays silence as long as the window is open, takes one button, and hands the others on to the player that played last. A press opens the usual
