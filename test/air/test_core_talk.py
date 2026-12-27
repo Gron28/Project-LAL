@@ -856,7 +856,7 @@ class Command(Played):
     def test_every_switch_is_known_to_the_installed_program(self):
         """Its help is asked and nothing else; without the program there is nothing to compare."""
         from air.claude import program
-        if not program():
+        if not program() or "lal-air-test-" in program():       # the one of run.py that does nothing
             self.skipTest("Claude Code is not installed here")
         known = cc.switches([program()], log=self.lines.append)
         self.assertIsNotNone(known, self.lines)

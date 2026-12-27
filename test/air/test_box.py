@@ -344,6 +344,11 @@ class Boxed(unittest.TestCase):
 
 
 class Refused(unittest.TestCase):
+    def test_what_python_says_of_its_own_place_is_no_output(self):
+        said = "Failed to find real location of C:\\box\\python.exe\n"
+        self.assertEqual(module.NOISE.sub("", said + "alive\n"), "alive\n")
+        self.assertEqual(module.NOISE.sub("", "alive\nread 1\n" + said), "alive\nread 1\n" + said, "nothing else is left out")
+
     def test_a_folder_of_the_owner_is_never_a_box(self):
         with self.assertRaisesRegex(Trouble, "does not belong to LAL Air"):
             Box(OUTSIDE, home=HOME)

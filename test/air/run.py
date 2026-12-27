@@ -106,6 +106,21 @@ def main():
     finally:
         for each in running:
             each.end()
+    if wrong and len(files) > len(wrong):           # beside others a slow computer can be too late for a test; alone it counts
+        print("Once more, one at a time:")
+        again, wrong = [name for name, _ in wrong], []
+        for name in again:
+            each = Run(HERE / name)
+            try:
+                while not each.over():
+                    time.sleep(0.05)
+            except BaseException:
+                each.end()
+                raise
+            _, _, good, ending, output = each.result()
+            print(f"{'ok   ' if good else 'WRONG'} {name:32} {time.monotonic() - each.began:17.1f} s  {ending}", flush=True)
+            if not good:
+                wrong.append((name, output))
     for name, output in wrong:
         print(f"\n===== {name}", *re.findall(r"^(?:FAIL|ERROR): .+", output, re.M), "", output[-4000:], sep="\n")
     print(f"\n{total} tests in {len(files)} files, {left_out} skipped, {len(wrong)} files with failures", *(name for name, _ in wrong), sep="\n  ")

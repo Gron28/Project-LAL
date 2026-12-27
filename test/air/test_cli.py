@@ -196,7 +196,8 @@ class Pipes(unittest.TestCase):
         names, found, ran = self.traps
         self.assertIn("json", names)
         self.assertEqual(ran, "")
-        self.assertEqual([code for code, _, _ in found], [3, 3], found)         # the program ran, and has no Claude here
+        # The program ran, and has no Claude here, or on Linux the one of run.py that does nothing.
+        self.assertTrue(all(code in (1, 3) and "Claude" in f"{said}" for code, *said in found), found)
 
 
 @unittest.skipUnless(sys.platform == "win32", "Git Bash is a terminal of Windows")

@@ -39,6 +39,8 @@ LARGEST = 200 << 20         # bytes of a file that take() returns
 MANY = 10_000               # files that take() looks at
 TEMP = ".temp"              # in the work folder: for temporary files, which are no results
 WEEK = 7 * 86400
+# Python itself writes this first when it may not look at the folders above its own, which are closed in the box.
+NOISE = re.compile(r"\A(?:Failed to find real location of [^\n]*\n?)+")
 
 WINDOWS = sys.platform == "win32"
 # Without buffering, errors stand in the output where they happened.
@@ -236,7 +238,8 @@ class Box:
         finally:
             program.end()
         kept.join(3)
-        text, status = kept.text() + note, program.status if ended else 1 if note else None
+        text = NOISE.sub("", kept.text()) + note
+        status = program.status if ended else 1 if note else None
         if status in UNABLE and not text:
             raise Trouble(f"{quoted(name)} cannot work in the box.", "It needs a window or files that are out of reach there.")
         return Ran(status, text, time.monotonic() - began)

@@ -349,7 +349,7 @@ class Writing(Tools):
         one, two = cards / "one", cards / "two"
         self.do("write_file", path=str(one / "status.md"), text="waiting\nquestion: May I?\n")
         self.do("read_file", path=str(one / "status.md"))
-        for name in ("status.md", "STATUS.md", "../one/status.md"):
+        for name in ("status.md", *["STATUS.md"] * (sys.platform == "win32"), "../one/status.md"):       # on Linux that is another file, which nobody reads
             for text in ("approved\n", "sent back\nno", "waiting\nquestion: Something else\n"):
                 self.assertIn("Only they answer it", self.wrong("write_file", path=str(one / name), text=text))
         self.assertIn("Only they answer it", self.wrong("edit_file", path=str(one / "status.md"), old="waiting", new="approved"))

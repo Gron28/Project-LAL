@@ -26,7 +26,7 @@ class Folders(Wording):
 
     def _goal(self, path):
         """Where things go: a folder that is there, or the path of one that has to be made. Raises Trouble when its disk is not there."""
-        if not os.path.isdir(os.path.splitdrive(path)[0] + os.sep):
+        if not os.path.isabs(path) or not os.path.isdir(os.path.splitdrive(path)[0] + os.sep):       # on Linux “a:b” has no disk, and nothing above it
             raise Trouble(self._t("no folder", name=quoted(path)))
         return path
 

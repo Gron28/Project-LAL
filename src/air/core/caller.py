@@ -215,6 +215,11 @@ class Caller:
         sure = self._answers(asked)
         early = not sure and since < asked.since + (2 if asked.hard and asked.since - self.replied < 5 else calls.REACTION)
         if not asked.options:
+            if kind == "aside":                 # “I'm on the phone”: somebody else is meant, and the question still waits
+                self._unused(raw)
+                self._let_go()
+                self._talk_on()
+                return True
             if kind or early or self._pressed_for(asked):
                 return False
             self._line("you", raw)
