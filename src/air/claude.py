@@ -17,8 +17,10 @@ NAMES = {"haiku": "Claude Haiku", "sonnet": "Claude Sonnet", "opus": "Claude Opu
 
 
 def program():
-    """The program of Claude Code itself, or "". What npm puts into the search path of Windows is a script around it, which cannot be stopped."""
-    found = shutil.which("claude") or ""
+    """The program of Claude Code itself, or "". What npm puts into the search path of Windows is a script around it, which cannot be stopped.
+    Its own installer puts it into a folder that Windows does not search, and says so only in the terminal: it is looked for there as well."""
+    own = Path.home() / ".local/bin" / ("claude.exe" if sys.platform == "win32" else "claude")
+    found = shutil.which("claude") or (str(own) if own.is_file() else "")
     if found.lower().endswith((".cmd", ".bat", ".ps1")):
         found = Path(found).parent / "node_modules/@anthropic-ai/claude-code/bin/claude.exe"
         return str(found) if found.is_file() else ""

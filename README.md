@@ -17,7 +17,30 @@ It is free, for Windows and Linux, and needs nothing but Python and [Ollama](htt
 
 It says what it makes, asks once, and needs no administrator. At the first start LAL looks at your computer, helps with Ollama and a first model, and offers to install Air.
 
+Or with git, on both:
+
+```
+git clone https://github.com/Gron28/Project-LAL.git
+cd Project-LAL
+.\install.cmd          on Windows
+sh install.sh          on Linux
+```
+
 Without an installation, `lal.cmd` or `./lal` in this folder does the same.
+
+### A first model
+
+1. Install [Ollama](https://ollama.com/download). It runs the models, and LAL shows them.
+2. Open LAL, go to *Models*, and choose one. LAL says how much memory each one needs and whether it fits. In a terminal: `lal search qwen`, then `lal get qwen3.5:4b`.
+3. Write to it under *Chat*.
+
+### Connect Claude
+
+Air can think with Claude, on your own Claude plan. The chat of LAL uses only the models on your computer.
+
+1. Install [Claude Code](https://claude.com/claude-code), open a new terminal, write `claude`, and sign in with your plan.
+2. In LAL, open *Air* and press the button that installs it. It fetches 1.2 GB for hearing and speaking.
+3. Open Air and press *Start call*. It finds Claude Code by itself; the gear says which Claude thinks, or chooses a model on your computer instead.
 
 ## Use
 

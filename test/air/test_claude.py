@@ -26,6 +26,19 @@ class Here(unittest.TestCase):
         self.addCleanup(ways.stop)
 
 
+class Where(unittest.TestCase):
+    def test_it_is_found_where_its_own_installer_puts_it(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(claude.Path, "home", return_value=pathlib.Path(folder)), \
+                mock.patch.object(claude.shutil, "which", return_value=None) as which:
+            self.assertEqual(claude.program(), "")
+            own = pathlib.Path(folder, ".local/bin", "claude.exe" if sys.platform == "win32" else "claude")
+            own.parent.mkdir(parents=True)
+            own.touch()
+            self.assertEqual(claude.program(), str(own))
+            which.return_value = "elsewhere"
+            self.assertEqual(claude.program(), "elsewhere", "what the owner has in the search path comes first")
+
+
 class Program(Here):
     def test_only_a_plan_counts_as_signed_in(self):
         for told, problem in (('{"loggedIn": true, "authMethod": "claude.ai"}', ""), ('{"loggedIn": true, "authMethod": "api_key"}', "claude signed out"),
