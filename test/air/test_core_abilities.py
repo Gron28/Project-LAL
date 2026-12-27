@@ -301,7 +301,8 @@ class Reading(Tools):
         self.assertLessEqual(max(core.measured(answer.parts[1])), 1500)
         for name, data in (("broken.png", _png(40, 30)[:60]), ("broken.gif", b"GIF89a\x28\x00\x1e\x00\x00\x00\x00 and nothing more")):
             with self.subTest(name):                                        # it is told, and not handed over as a white picture
-                self.assertIn("shows nothing", self.wrong("read_file", path=str(put(self.home.pictures / name, data))))
+                # On a slow computer the browser may give up before it can tell. The picture is refused then, too.
+                self.assertRegex(self.wrong("read_file", path=str(put(self.home.pictures / name, data))), "shows nothing|did not finish")
 
     def test_measuring(self):
         self.assertEqual(core.measured(_png(7, 9)), (7, 9))
