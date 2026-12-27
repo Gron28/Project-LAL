@@ -10,6 +10,8 @@ It is free, for Windows and Linux, and needs nothing but Python and [Ollama](htt
 
 ## Install
 
+LAL needs Python 3.11 or newer. On Windows, `install.cmd` offers to get it when it is missing; it is also on [python.org](https://www.python.org/downloads/).
+
 | | |
 |---|---|
 | Windows | [Download it](https://github.com/Gron28/Project-LAL/archive/refs/heads/main.zip), unpack it, and double-click `install.cmd` |
@@ -17,14 +19,14 @@ It is free, for Windows and Linux, and needs nothing but Python and [Ollama](htt
 
 It says what it makes, asks once, and needs no administrator. At the first start LAL looks at your computer, helps with Ollama and a first model, and offers to install Air.
 
-Or with git, on both:
+Or with git:
 
 ```
 git clone https://github.com/Gron28/Project-LAL.git
 cd Project-LAL
-.\install.cmd          on Windows
-sh install.sh          on Linux
 ```
+
+Then `.\install.cmd` on Windows, or `sh install.sh` on Linux.
 
 Without an installation, `lal.cmd` or `./lal` in this folder does the same.
 
@@ -73,6 +75,16 @@ LAL sends no usage numbers. Models that Ollama runs on its own computers do not 
 This is version 1.0. It was built and tried on few computers, so you will meet mistakes on yours. Stay near while Air works, above all when something important is open.
 
 When something goes wrong, [open an issue](https://github.com/Gron28/Project-LAL/issues) with what you did, what happened, and what `lal doctor` or `air doctor` says. Read it before you send it: an issue is public.
+
+## Remove it
+
+Delete the shortcut *LAL* from the desktop and the menu, and these. [Air has its own list](docs/air/guide.md#remove-it). Ollama and its models stay.
+
+| | Windows | Linux |
+|---|---|---|
+| The program | `%LOCALAPPDATA%\Programs\LAL` | `~/.local/lib/lal` |
+| The command | `%LOCALAPPDATA%\Microsoft\WindowsApps\lal.cmd` | `~/.local/bin/lal` |
+| Conversations, tests and settings | `%LOCALAPPDATA%\LAL` | `~/.local/share/lal` |
 
 ## For developers
 
