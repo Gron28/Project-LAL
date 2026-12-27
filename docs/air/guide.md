@@ -15,7 +15,7 @@ You need Windows 10 or 11, or Linux with an X11 session; Python 3.11 or newer; a
    plan. Without it, Air can only use a [model on your computer](#who-thinks).
 2. **Air:** open LAL and press the button that installs Air. Or, in a terminal in the folder of the project: `.\air install` on Windows, `./air install` on Linux.
 
-It gets what it needs by itself, 1.2 GB in all: the speech recognition (673 MB), two voices (479 MB), and the library that runs both (18 MB). If it is interrupted, the next
+It gets what it needs by itself, 1.2 GB in all: the speech recognition (673 MB), two voices (488 MB), and the library that runs both (18 MB). If it is interrupted, the next
 try goes on where it stopped. An older Air goes on working until the new one is ready, and stays beside it as *LAL Air (before 1.0)*.
 
 An update takes a few seconds, and Air can stay open meanwhile: you get the new version the next time you open it.

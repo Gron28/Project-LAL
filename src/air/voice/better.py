@@ -23,8 +23,11 @@ from .speaker import TEN
 from .speaker import VOICE as FIRST
 
 FROM = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+PACKAGE = "voice.tar.bz2"           # what a package is called until it is unpacked
 TEN_VOICES, BREEZE = "supertonic-3", "kokoro-1.0"       # the folders of the two models
-MODELS = {              # the package with its size and SHA-256, and the files of it that are needed with theirs
+# The package with its size and SHA-256, and the files of it that are needed with theirs. Or a folder on the internet that ends with “/”, out of which
+# the files are fetched one by one: one state of a repository, which never changes, while a package can be replaced by another one of the same name.
+MODELS = {
     TEN_VOICES: ("sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", 128774318,
                  "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427", {
         "duration_predictor.int8.onnx": (3700147, "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"),
@@ -35,7 +38,7 @@ MODELS = {              # the package with its size and SHA-256, and the files o
         "unicode_indexer.bin": (262144, "8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30"),
         "voice.bin": (517168, "67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8"),
         "LICENSE": (1070, "0dfe0d0ba84416fe3879d9a34f4909d8d0137c78d1e95834177b0414ac096fa2")}),
-    BREEZE: ("kokoro-multi-lang-v1_0.tar.bz2", 349886476, "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4", {
+    BREEZE: ("https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/8da34122463e59320677a45b8b86ff182ba07c82/", 0, "", {
         "model.onnx": (325560556, "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11"),
         "voices.bin": (28200960, "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"),
         "tokens.txt": (687, "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"),
@@ -52,9 +55,14 @@ class Voices(Kit):
         self.unpacks = lambda: None             # hears when a package is unpacked, which takes up to half a minute
 
     def pieces(self):
-        """The library, and one package for each model."""
-        return [self.shared(), *(Piece(FROM + name, self.folder / model / "voice.tar.bz2", size, sha256)
-                                 for model, (name, size, sha256, _) in MODELS.items())]
+        """The library, and for each model one package or its files."""
+        return [self.shared(), *(piece for model in MODELS for piece in self._of(model))]
+
+    def _of(self, model):
+        address, size, sha256, files = MODELS[model]
+        if address.endswith("/"):
+            return [Piece(address + name, self.folder / model / name, *facts) for name, facts in files.items()]
+        return [Piece(FROM + address, self.folder / model / PACKAGE, size, sha256)]
 
     def files(self, model=""):
         """(path, size, sha256) of what stays: of one model, or of all of it."""
@@ -66,8 +74,10 @@ class Voices(Kit):
         return whole(self.files(model), thorough)
 
     def missing(self, thorough=False):
-        library, *packages = self.pieces()
-        return [library] * (not self.good(library, thorough)) + [piece for piece, model in zip(packages, MODELS) if not self.has(model, thorough)]
+        """What has to be fetched: a package when one of its files is missing, or just the missing files."""
+        lacks = lambda piece, model: not (self.has(model, thorough) if piece.path.name == PACKAGE else self.good(piece, thorough))
+        library = self.shared()
+        return [library] * (not self.good(library, thorough)) + [piece for model in MODELS for piece in self._of(model) if lacks(piece, model)]
 
     @property
     def there(self):
@@ -86,8 +96,8 @@ class Voices(Kit):
             self._unpack()
 
     def _unpack(self):
-        for piece, model in zip(self.pieces()[1:], MODELS):
-            if piece.path.is_file() and digest(piece.path) == piece.sha256:
+        for piece, model in ((piece, model) for model in MODELS for piece in self._of(model)):
+            if piece.path.name == PACKAGE and piece.path.is_file() and digest(piece.path) == piece.sha256:
                 self.unpacks()
                 unpack(piece.path, self.folder / model, MODELS[model][3])
 

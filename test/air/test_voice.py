@@ -1978,7 +1978,8 @@ class Better(unittest.TestCase):
                     entry.size = len(one)
                     package.addfile(entry, io.BytesIO(one.encode()))
             self.packages[model] = data = made.read_bytes()
-            small[model] = name, len(data), hashlib.sha256(data).hexdigest(), {one: (len(one), hashlib.sha256(one.encode()).hexdigest()) for one in files}
+            address = (name, 0, "") if name.endswith("/") else (name, len(data), hashlib.sha256(data).hexdigest())
+            small[model] = *address, {one: (len(one), hashlib.sha256(one.encode()).hexdigest()) for one in files}
         patch = mock.patch.dict(better.MODELS, small)
         patch.start()
         self.addCleanup(patch.stop)
@@ -1990,7 +1991,7 @@ class Better(unittest.TestCase):
             for path, size, _ in piece.kept:
                 path.write_bytes(bytes(size))
         else:
-            piece.path.write_bytes(self.packages[piece.path.parent.name])
+            piece.path.write_bytes(self.packages[piece.path.parent.name] if piece.path.name == better.PACKAGE else piece.path.name.encode())
         progress(piece.size)
 
     def test_it_is_fetched_only_after_a_yes_and_only_what_is_needed_stays(self):
@@ -2020,7 +2021,8 @@ class Better(unittest.TestCase):
 
     def test_the_real_address(self):
         for piece in better.Voices(self.folder, ("linux", "x86_64")).pieces()[1:]:
-            self.assertRegex(piece.url, r"^https://github\.com/k2-fsa/sherpa-onnx/releases/download/tts-models/[\w.-]+\.tar\.bz2$")
+            self.assertRegex(piece.url, r"^https://(github\.com/k2-fsa/sherpa-onnx/releases/download/tts-models/[\w.-]+\.tar\.bz2"
+                                        r"|huggingface\.co/csukuangfj/[\w.-]+/resolve/[0-9a-f]{40}/[\w.-]+)$", "never the newest state, which can change")
             self.assertEqual(len(piece.sha256), 64)
 
     def test_files_that_somebody_put_there_are_found_and_a_half_one_does_not_count(self):

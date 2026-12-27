@@ -4,6 +4,8 @@ name: first start
 on:
   push:
     branches: [main, lal-air]
+  schedule:
+    - cron: "17 9 * * 1"        # every Monday, because what it downloads can change or disappear without a change here
   workflow_dispatch:
 permissions:
   contents: read
@@ -63,6 +65,7 @@ jobs:
       - name: get Ollama
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
+          curl -fs http://127.0.0.1:11434/api/version || (nohup ollama serve > "$RUNNER_TEMP/ollama.txt" 2>&1 &)       # these computers may have no systemd
           for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && exit 0; sleep 2; done
           exit 1
       - name: find a model and fetch it

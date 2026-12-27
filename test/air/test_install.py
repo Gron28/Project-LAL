@@ -73,14 +73,15 @@ class Home(unittest.TestCase):
             self.enterContext(mock.patch.object(install, "_try"))
 
     def _parts(self):
-        """The same kinds of packages as the real ones, but small."""
+        """The same kinds of packages and files as the real ones, but small."""
         wheel = io.BytesIO()
         with zipfile.ZipFile(wheel, "w") as package:
             for name, data in LIBRARY.items():
                 package.writestr(name, data)
         Shop.goods, Shop.asked, Shop.breaks = {"library.whl": wheel.getvalue(), **HEARS}, [], []
+        Shop.goods.update({f"breeze/{name}": data for name, data in SPEAKS["breeze"].items()})
         models = {}
-        for model, files in SPEAKS.items():
+        for model, files in (("ten", SPEAKS["ten"]),):
             made = io.BytesIO()
             with tarfile.open(fileobj=made, mode="w:bz2") as package:
                 for name, data in files.items():
@@ -94,6 +95,7 @@ class Home(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         here = f"http://127.0.0.1:{server.server_port}/"
+        models["breeze"] = here + "breeze/", 0, "", {name: facts(data) for name, data in SPEAKS["breeze"].items()}
         library = "library.whl", *facts(wheel.getvalue()), {name: facts(data) for name, data in LIBRARY.items()}
         for thing, name, value in ((kit, "WHEELS", here), (kit, "MODELS", here), (better, "FROM", here), (better, "MODELS", models),
                                    (kit, "FILES", {kit.MODEL: {name: facts(data) for name, data in HEARS.items()}, better.TEN_VOICES: {}}),
@@ -135,7 +137,7 @@ class Whole(Home):
         self.assertTrue(all(set(one) == {"say", "done", "all"} and one["done"] <= one["all"] for one in told[:-1]), told)
         self.assertEqual([one["say"] for one in told[:-1] if one["done"] == one["all"]],
                          ["Copying files", "Downloading speech recognition", "Downloading voices", "Finishing"])
-        self.assertEqual([one.get("say") for one in told].count("Unpacking voices"), 2)
+        self.assertEqual([one.get("say") for one in told].count("Unpacking voices"), 1)
         self.assertEqual((install.version_in(self.program), self.beside()), (VERSION, [self.program.name]))
         for path, name in install.files():
             self.assertEqual((self.program / name).read_bytes(), path.read_bytes(), name)
