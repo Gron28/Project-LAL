@@ -27,8 +27,9 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile "$env:RUNNER_TEMP\OllamaSetup.exe"
-          Start-Process "$env:RUNNER_TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT", "/NORESTART" -Wait
-          foreach ($i in 1..30) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; exit 0 } catch { Start-Sleep 2 } }
+          Start-Process "$env:RUNNER_TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT", "/NORESTART"
+          # Not waited for: it ends only when Ollama, which it opens, is closed.
+          foreach ($i in 1..120) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; exit 0 } catch { Start-Sleep 2 } }
           exit 1
       - name: find a model and fetch it
         shell: cmd

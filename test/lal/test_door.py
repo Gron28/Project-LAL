@@ -641,7 +641,7 @@ class Settings(Case):
     def test_a_shortcut_starts_without_a_black_window(self):
         (self.home / "desktop").mkdir()
         self.assertIn("is on your desktop", door.ask("link", "lal"))
-        self.assertTrue((self.home / "desktop" / "LAL.lnk").exists())
+        self.assertTrue(here.shortcut("LAL").exists())
         self.assertIn("already", door.ask("link", "lal"))
 
 

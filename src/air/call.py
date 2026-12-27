@@ -666,7 +666,8 @@ def loaded():
     import air
     other = "linux" if sys.platform == "win32" else "windows"
     for part in pkgutil.walk_packages(air.__path__, "air."):
-        if other not in part.name and not part.name.endswith(("__main__", ".zim", ".build")):
+        # The files in desktop/linux belong to the helper, a program of its own that finds them by their bare names.
+        if other not in part.name and not part.name.startswith("air.desktop.linux.") and not part.name.endswith(("__main__", ".zim", ".build")):
             importlib.import_module(part.name)
 
 

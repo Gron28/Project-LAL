@@ -111,6 +111,7 @@ class Real(Case):
         program.mkdir(parents=True)
         install.copy(program)
         homes = {name: str(self.home / name) for name in ("LOCALAPPDATA", "APPDATA", "HOME", "XDG_DATA_HOME")}
+        Path(homes["HOME"]).mkdir()
         with mock.patch.dict(os.environ, homes), mock.patch.object(air, "OURS", program / "src"):
             plan = air.plan()
         self.assertEqual((plan["version"], plan["here"]), (air.version(program / "src"), ""))
